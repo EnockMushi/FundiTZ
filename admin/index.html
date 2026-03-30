@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | FUNDI TZ</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  
+  <style>
+    /* Admin Specific Styles */
+    :root {
+        --sidebar-width: 260px;
+        --header-height: 70px;
+    }
+
+    body {
+        display: flex;
+        background-color: var(--bg-body);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: var(--sidebar-width);
+        background: white;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+        height: var(--header-height);
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar-logo {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+    }
+
+    .sidebar-menu {
+        padding: 20px 0;
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 24px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+        cursor: pointer;
+    }
+
+    .menu-item:hover, .menu-item.active {
+        background-color: #f0f9ff;
+        color: var(--primary-color);
+        border-left-color: var(--primary-color);
+    }
+
+    .menu-item i {
+        width: 24px;
+        margin-right: 12px;
+        text-align: center;
+    }
+
+    .sidebar-footer {
+        padding: 20px 24px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* Main Content */
+    .main-content {
+        flex: 1;
+        margin-left: var(--sidebar-width);
+        display: flex;
+        flex-direction: column;
+        transition: margin 0.3s ease;
+        width: calc(100% - var(--sidebar-width));
+    }
+
+    /* Header */
+    .dashboard-header {
+        height: var(--header-height);
+        background: white;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        position: sticky;
+        top: 0;
+        z-index: 900;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .mobile-toggle-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+    }
+
+    .page-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    /* Dashboard Content */
+    .content-wrapper {
+        padding: 30px;
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 24px;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-md);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border: 1px solid var(--border-color);
+        transition: var(--transition);
+    }
+
+    .stat-info h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 5px 0;
+        color: var(--primary-color);
+    }
+
+    .stat-info p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: transparent;
+    }
+
+    /* Content Sections */
+    .content-section {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Table Styles */
+    .table-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+
+    .table-header-row {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Evenly distribute header actions and make search bar fill remaining space */
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .header-actions h3 {
+        margin: 0;
+        white-space: nowrap;
+        margin-right: 8px;
+    }
+    .header-actions .table-search {
+        flex-grow: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 6px 12px;
+        min-width: 200px;
+    }
+    .header-actions .table-search input { 
+        width: 100%; 
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 0.95rem;
+    }
+    .header-actions .btn {
+        white-space: nowrap;
+    }
+    @media (max-width: 768px) {
+        .header-actions > * {
+            flex: 1 1 auto;
+        }
+        .header-actions .table-search {
+            width: 100%;
+            margin-top: 4px;
+        }
+    }
+
+    /* Form Styles */
+    .settings-form {
+        width: 100%;
+        max-width: none;
+        background: white;
+        padding: 30px;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-color);
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .form-grid .full {
+        grid-column: 1 / -1;
+    }
+    .settings-header {
+        max-width: 800px;
+        margin-bottom: 10px;
+    }
+    .settings-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+    }
+    .fab-actions {
+        position: fixed;
+        right: 24px;
+        bottom: 100px;
+        z-index: 1100;
+        pointer-events: auto;
+    }
+    .fab-actions .btn {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-lg);
+    }
+    .fab-actions .btn i {
+        font-size: 1.2rem;
+    }
+    .visually-hidden {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+    @media (max-width: 768px) {
+        .fab-actions { right: 16px; bottom: 90px; }
+        .fab-actions .btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg);
+        }
+        .fab-actions .btn span {
+            display: none;
+        }
+    }
+    .is-hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        :root { --sidebar-width: 0px; }
+        .sidebar { transform: translateX(-100%); width: 260px; }
+        .sidebar.active { transform: translateX(0); }
+        .mobile-toggle-btn { display: block; }
+        .main-content { width: 100%; }
+        /* Overlay when sidebar is active */
+        .sidebar-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 999;
+            display: none;
+        }
+        .sidebar-overlay.active { display: block; }
+    }
+    @media (max-width: 768px) {
+        .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 1200px) {
+        .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1600px) {
+        .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <a href="../index.html" class="sidebar-logo">
+            <i class="fas fa-tools"></i> <span data-i18n="site_name">FUNDI TZ</span>
+        </a>
+    </div>
+    
+    <div class="sidebar-menu">
+        <div class="menu-item active" onclick="showSection('dashboard', this)">
+            <i class="fas fa-th-large"></i> <span data-i18n="admin_menu_dashboard">Dashboard</span>
+        </div>
+        <div class="menu-item" onclick="showSection('technicians', this)">
+            <i class="fas fa-hard-hat"></i> <span data-i18n="admin_menu_technicians">Technicians</span>
+        </div>
+        <div class="menu-item" onclick="showSection('users', this)">
+            <i class="fas fa-users-cog"></i> <span data-i18n="admin_menu_users">Users</span>
+        </div>
+        <div class="menu-item" onclick="showSection('requests', this)">
+            <i class="fas fa-list-check"></i> <span data-i18n="admin_menu_requests">Requests</span>
+        </div>
+        <div class="menu-item" onclick="showSection('settings', this)">
+            <i class="fas fa-cog"></i> <span data-i18n="admin_menu_settings">Settings</span>
+        </div>
+    </div>
+    
+    <div class="sidebar-footer">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+            <div style="width: 32px; height: 32px; background: var(--primary-color); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div>
+                <div style="font-weight: 600; font-size: 0.9rem;">Admin</div>
+                <div style="font-size: 0.75rem; color: var(--text-light);">Administrator</div>
+            </div>
+        </div>
+        <button id="logout-btn" class="btn btn-sm btn-outline" style="width: 100%; border-color: var(--danger-color); color: var(--danger-color);">
+            <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span>
+        </button>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+    <header class="dashboard-header">
+        <div class="header-left">
+            <button class="mobile-toggle-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h2 class="page-title" id="page-title">Dashboard</h2>
+        </div>
+        
+        <div class="header-right">
+            <a href="../index.html" target="_blank" class="btn btn-sm btn-text">
+                <i class="fas fa-external-link-alt"></i> <span data-i18n="view_site">View Site</span>
+            </a>
+            <button id="lang-toggle-btn" class="btn btn-sm btn-outline">
+                <i class="fas fa-globe"></i> English
+            </button>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+        
+        <!-- DASHBOARD SECTION -->
+        <div id="section-dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card fade-in-up" style="animation-delay: 0.05s; cursor: pointer;" onclick="showSection('technicians', document.querySelectorAll('.menu-item')[1])">
+                    <div class="stat-info">
+                        <h3 id="dash-pending">0</h3>
+                        <p data-i18n="admin_stats_pending">Pending Verifications</p>
+                    </div>
+                    <div class="stat-icon" style="background: #fffbeb; color: #f59e0b;">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-card fade-in-up" style="animation-delay: 0.1s; cursor: pointer;" onclick="showSection('technicians', document.querySelectorAll('.menu-item')[1])">
+                    <div class="stat-info">
+                        <h3 id="dash-active">0</h3>
+                        <p data-i18n="admin_stats_active">Active Technicians</p>
+                    </div>
+                    <div class="stat-icon" style="background: #ecfdf5; color: #10b981;">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                </div>
+                <div class="stat-card fade-in-up" style="animation-delay: 0.15s; cursor: pointer;" onclick="showSection('users', document.querySelectorAll('.menu-item')[2])">
+                    <div class="stat-info">
+                        <h3 id="dash-users">0</h3>
+                        <p data-i18n="admin_stats_users">Total Users</p>
+                    </div>
+                    <div class="stat-icon" style="background: #eff6ff; color: #3b82f6;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="stat-card fade-in-up" style="animation-delay: 0.2s; cursor: pointer;" onclick="showSection('requests', document.querySelectorAll('.menu-item')[3])">
+                    <div class="stat-info">
+                        <h3 id="dash-requests">0</h3>
+                        <p>Total Requests</p>
+                    </div>
+                    <div class="stat-icon" style="background: #f0f9ff; color: #3b82f6;">
+                        <i class="fas fa-list-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity / Pending List Shortcut -->
+            <div class="table-card">
+                <div class="table-header-row">
+                    <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                        <i class="fas fa-clock"></i> <span data-i18n="recent_activity">Recent Activity</span>
+                    </h3>
+                    <div>
+                        <button onclick="showSection('technicians', document.querySelectorAll('.menu-item')[1])" class="btn btn-sm btn-text">
+                            <span data-i18n="view_all_techs">View All</span> <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div style="padding: 30px; text-align: center; color: var(--text-light);">
+                    <i class="fas fa-chart-line fa-3x" style="margin-bottom: 15px; opacity: 0.3;"></i>
+                    <p>System activity log coming soon.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TECHNICIANS SECTION -->
+        <div id="section-technicians" class="content-section">
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-clipboard-list"></i> <span data-i18n="pending_verifications">Pending Verifications</span>
+                        </h3>
+                        <button onclick="bulkApproveTechnicians()" class="btn btn-sm btn-primary"><i class="fas fa-check"></i> Approve Selected</button>
+                        <button onclick="bulkRejectTechnicians()" class="btn btn-sm btn-outline"><i class="fas fa-times"></i> Reject Selected</button>
+                        <button onclick="loadPendingTechnicians()" class="btn btn-sm btn-outline">
+                            <i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Refresh</span>
+                        </button>
+                        <div class="table-search">
+                            <i class="fas fa-search" style="color: var(--text-light);"></i>
+                            <input id="tech-search" type="text" placeholder="Search technicians...">
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="tech-loading" style="text-align: center; padding: 40px; display: none;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                                <th style="padding: 15px 24px; text-align: left;"><input type="checkbox" id="tech-select-all"></th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="name">Name</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="profession">Profession</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="experience">Experience</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="id_document">Document</th>
+                                <th style="padding: 15px 24px; text-align: right;" data-i18n="actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="technicians-list">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                    <div id="tech-no-data" style="text-align: center; padding: 40px; color: var(--text-light); display: none;">
+                        <p data-i18n="no_pending_desc">No pending verifications found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS SECTION -->
+        <div id="section-settings" class="content-section">
+            <div class="settings-form fade-in-up">
+                <div class="settings-header">
+                    <h3 style="margin-bottom: 10px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);">
+                        <i class="fas fa-sliders-h"></i> <span data-i18n="admin_section_settings">Site Settings</span>
+                    </h3>
+                    <p style="margin-bottom: 10px; color: var(--text-light);" data-i18n="admin_settings_desc">Update basic site information.</p>
+                </div>
+                
+                <form id="settings-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label data-i18n="label_company_name">Company Name</label>
+                            <input type="text" name="company_name" id="set_company_name" value="Fundi TZ Ltd">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="label_site_name">Site Name</label>
+                            <input type="text" name="site_name" id="set_site_name" value="FUNDI TZ">
+                        </div>
+                        <div class="form-group full">
+                            <label data-i18n="label_site_desc">Site Description</label>
+                            <textarea name="site_desc" id="set_site_desc" rows="3" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:6px;">Reliable Home Repair Solutions</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="label_contact_email">Contact Email</label>
+                            <input type="email" name="contact_email" id="set_contact_email" value="info@funditz.com">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="label_contact_phone">Phone Number</label>
+                            <input type="text" name="contact_phone" id="set_contact_phone" value="+255 700 000 000">
+                        </div>
+                        <div class="form-group full">
+                            <label data-i18n="label_address">Address</label>
+                            <input type="text" name="address" id="set_address" value="Dar es Salaam, Tanzania">
+                        </div>
+                    </div>
+                    <div class="settings-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> <span data-i18n="btn_save_settings">Save Settings</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- USERS SECTION -->
+        <div id="section-users" class="content-section">
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-users-cog"></i> <span data-i18n="admin_menu_users">Users</span>
+                        </h3>
+                        <button onclick="exportUsersCSV()" class="btn btn-sm btn-text">
+                            <i class="fas fa-file-csv"></i> Export CSV
+                        </button>
+                        <input id="users-csv-input" type="file" accept=".csv" style="display:none" />
+                        <button onclick="document.getElementById('users-csv-input').click()" class="btn btn-sm btn-text">
+                            <i class="fas fa-file-import"></i> Import CSV
+                        </button>
+                        <button onclick="activateSelectedUsers()" class="btn btn-sm btn-primary"><i class="fas fa-user-check"></i> Activate</button>
+                        <button onclick="deactivateSelectedUsers()" class="btn btn-sm btn-outline"><i class="fas fa-user-slash"></i> Deactivate</button>
+                        <button onclick="deleteSelectedUsers()" class="btn btn-sm btn-outline"><i class="fas fa-trash"></i> Delete</button>
+                        <button onclick="loadUsers()" class="btn btn-sm btn-outline">
+                            <i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Refresh</span>
+                        </button>
+                        <div class="table-search">
+                            <i class="fas fa-search" style="color: var(--text-light);"></i>
+                            <input id="user-search" type="text" placeholder="Search users...">
+                        </div>
+                    </div>
+                </div>
+                <div id="users-loading" style="text-align: center; padding: 40px; display: none;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                <div class="table-responsive">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                                <th style="padding: 15px 24px; text-align: left;"><input type="checkbox" id="users-select-all"></th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="name">Name</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="email">Email</th>
+                                <th style="padding: 15px 24px; text-align: left;">Active</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="role">Role</th>
+                                <th style="padding: 15px 24px; text-align: right;" data-i18n="actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-list"></tbody>
+                        <tbody id="users-empty" style="display:none;">
+                            <tr><td colspan="4" style="padding:20px; text-align:center; color: var(--text-light);">No users found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- REQUESTS SECTION -->
+        <div id="section-requests" class="content-section">
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-list-check"></i> Requests
+                        </h3>
+                        <button onclick="exportRequestsCSV()" class="btn btn-sm btn-text">
+                            <i class="fas fa-file-csv"></i> Export CSV
+                        </button>
+                        <button onclick="approveSelectedRequests()" class="btn btn-sm btn-primary"><i class="fas fa-check"></i> Approve</button>
+                        <button onclick="completeSelectedRequests()" class="btn btn-sm btn-outline"><i class="fas fa-check-double"></i> Complete</button>
+                        <button onclick="cancelSelectedRequests()" class="btn btn-sm btn-outline"><i class="fas fa-times"></i> Cancel</button>
+                        <button onclick="loadRequests()" class="btn btn-sm btn-outline">
+                            <i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Refresh</span>
+                        </button>
+                        <div class="table-search">
+                            <i class="fas fa-search" style="color: var(--text-light);"></i>
+                            <input id="req-search" type="text" placeholder="Search requests...">
+                        </div>
+                    </div>
+                </div>
+                <div id="req-loading" style="text-align: center; padding: 40px; display: none;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                <div class="table-responsive">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                                <th style="padding: 15px 24px; text-align: left;"><input type="checkbox" id="req-select-all"></th>
+                                <th style="padding: 15px 24px; text-align: left;">User</th>
+                                <th style="padding: 15px 24px; text-align: left;">Technician</th>
+                                <th style="padding: 15px 24px; text-align: left;">Type</th>
+                                <th style="padding: 15px 24px; text-align: left;">Status</th>
+                                <th style="padding: 15px 24px; text-align: left;">Date</th>
+                                <th style="padding: 15px 24px; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="req-list"></tbody>
+                        <tbody id="req-empty" style="display:none;">
+                            <tr><td colspan="5" style="padding:20px; text-align:center; color: var(--text-light);">No requests found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Footer inside main content -->
+    <div style="padding: 20px 30px; text-align: center; border-top: 1px solid var(--border-color); color: var(--text-light); font-size: 0.85rem;">
+        &copy; 2026 FUNDI TZ. All rights reserved. <span style="margin-left: 10px; opacity: 0.6;">Enock Made this site!</span>
+    </div>
+</main>
+
+<!-- Global floating actions (outside transformed containers) -->
+<div class="fab-actions is-hidden">
+    <button type="button" class="btn btn-primary" aria-label="Save Settings" onclick="document.getElementById('settings-form').requestSubmit()">
+        <i class="fas fa-save" aria-hidden="true"></i> <span class="visually-hidden" data-i18n="btn_save_settings">Save Settings</span>
+    </button>
+    <!-- Additional FABs can be added here if needed -->
+</div>
+
+<script src="../assets/js/lang.js"></script>
+<script src="../assets/js/scripts.js"></script>
+<script>
+    // Enock Made this site!
+    const BASE_URL = 'http://localhost/FundiTZ/';
+
+    // Auth Check
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user || user.role !== 'admin') {
+        window.location.href = '../login.html';
+    }
+
+    // Sidebar Toggle
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('active');
+        document.querySelector('.sidebar-overlay').classList.toggle('active');
+    }
+
+    // Section Navigation
+    function showSection(sectionId, element) {
+        // Update menu active state
+        document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+        if (element) element.classList.add('active');
+        
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+        
+        // Show target section
+        document.getElementById('section-' + sectionId).classList.add('active');
+        
+        // Update Title
+        const titles = {
+            'dashboard': 'Dashboard',
+            'technicians': 'Technicians Management',
+            'settings': 'Site Settings',
+            'users': 'User Management',
+            'requests': 'Requests'
+        };
+        document.getElementById('page-title').textContent = titles[sectionId] || 'Dashboard';
+        
+        // Toggle floating save button visibility based on section
+        const fab = document.querySelector('.fab-actions');
+        if (fab) {
+            if (sectionId === 'settings') {
+                fab.classList.remove('is-hidden');
+                setupFabObserver();
+            } else {
+                fab.classList.add('is-hidden');
+                if (window.fabObserver) window.fabObserver.disconnect();
+            }
+        }
+        
+        // Load data if needed
+        if (sectionId === 'technicians') loadPendingTechnicians();
+        if (sectionId === 'dashboard') loadStats();
+        if (sectionId === 'settings') loadSettings();
+        if (sectionId === 'users') loadUsers();
+        if (sectionId === 'requests') loadRequests();
+        
+        // Close sidebar on mobile
+        if (window.innerWidth < 992) toggleSidebar();
+    }
+
+    // Load Stats
+    async function loadStats() {
+        try {
+            const res = await fetch('../api/admin.php?action=dashboard_stats');
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('dash-pending').textContent = data.stats.pending;
+                document.getElementById('dash-active').textContent = data.stats.active;
+                document.getElementById('dash-users').textContent = data.stats.users;
+                const rq = document.getElementById('dash-requests');
+                if (rq) rq.textContent = data.stats.requests;
+            }
+        } catch (e) {
+            console.error('Stats error:', e);
+        }
+    }
+
+    // Load Pending Technicians list
+    async function loadPendingTechnicians() {
+        const list = document.getElementById('technicians-list');
+        const spinner = document.getElementById('tech-loading');
+        const noData = document.getElementById('tech-no-data');
+        const searchInput = document.getElementById('tech-search');
+        
+        // Reset list and show spinner
+        list.innerHTML = '';
+        spinner.style.display = 'block';
+        noData.style.display = 'none';
+        
+        try {
+            // Fetch pending technicians from API
+            const res = await fetch('../api/admin.php?action=pending_technicians');
+            const data = await res.json();
+            
+            // Hide spinner
+            spinner.style.display = 'none';
+            
+            // Check if data exists
+            if (data.success && data.technicians.length > 0) {
+                // Store and render technicians
+                const technicians = data.technicians;
+                function render(rows) {
+                    list.innerHTML = '';
+                    rows.forEach(tech => {
+                    const row = document.createElement('tr');
+                    row.style.borderBottom = '1px solid var(--border-color)';
+                    row.innerHTML = `
+                        <td style="padding: 15px 24px;"><input class="tech-select" type="checkbox" value="${tech.id}"></td>
+                        <td style="padding: 15px 24px;">
+                            <div style="font-weight: 600; color: var(--primary-color);">${tech.name}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">${tech.email}</div>
+                        </td>
+                        <td style="padding: 15px 24px;">${tech.profession}</td>
+                        <td style="padding: 15px 24px;">${tech.experience}</td>
+                        <td style="padding: 15px 24px;">
+                            ${tech.id_doc ? `<a href="${tech.id_doc}" target="_blank" class="btn btn-sm btn-outline">View ID</a>` : '-'}
+                        </td>
+                        <td style="padding: 15px 24px; text-align: right;">
+                            <button onclick="handleAction(${tech.id}, 'approve')" class="btn btn-sm btn-success" style="background:#10b981; color:white; border:none; margin-right:5px;"><i class="fas fa-check"></i></button>
+                            <button onclick="handleAction(${tech.id}, 'reject')" class="btn btn-sm btn-danger" style="background:#ef4444; color:white; border:none;"><i class="fas fa-times"></i></button>
+                        </td>
+                    `;
+                    list.appendChild(row);
+                    });
+                }
+                render(technicians);
+
+                // Bind search filter
+                if (searchInput) {
+                    searchInput.oninput = () => {
+                        const q = searchInput.value.toLowerCase();
+                        const filtered = technicians.filter(t => 
+                            (t.name || '').toLowerCase().includes(q) ||
+                            (t.email || '').toLowerCase().includes(q) ||
+                            (t.profession || '').toLowerCase().includes(q)
+                        );
+                        render(filtered);
+                        noData.style.display = filtered.length ? 'none' : 'block';
+                    };
+                }
+                const selectAll = document.getElementById('tech-select-all');
+                if (selectAll) {
+                    selectAll.onchange = () => {
+                        document.querySelectorAll('.tech-select').forEach(cb => cb.checked = selectAll.checked);
+                    };
+                }
+            } else {
+                // Show no data message
+                noData.style.display = 'block';
+            }
+        } catch (e) {
+            spinner.style.display = 'none';
+            console.error('Techs error:', e);
+        }
+    }
+
+    // Handle Actions (Approve/Reject Technician)
+    async function handleAction(id, action) {
+        // Confirm action with user
+        if (!confirm('Confirm action?')) return;
+        
+        try {
+            // Send action request to API
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action, user_id: id})
+            });
+            const data = await res.json();
+            
+            // Check response status
+            if (data.success) {
+                showToast(data.message || 'Action completed', 'success');
+                // Refresh list and stats
+                loadPendingTechnicians();
+                loadStats();
+            } else {
+                showToast(data.message || 'Action failed', 'error');
+            }
+        } catch (e) {
+            console.error('Action error:', e);
+            showToast('Network error while performing action', 'error');
+        }
+    }
+
+    function getSelectedIds(selector) {
+        const ids = [];
+        document.querySelectorAll(selector).forEach(cb => { if (cb.checked) ids.push(parseInt(cb.value, 10)); });
+        return ids;
+    }
+    async function bulkApproveTechnicians() {
+        const ids = getSelectedIds('.tech-select');
+        if (!ids.length) return showToast('No technicians selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_approve_technicians', user_ids:ids}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadPendingTechnicians(); loadStats(); }
+            else showToast(data.message || 'Failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+    async function bulkRejectTechnicians() {
+        const ids = getSelectedIds('.tech-select');
+        if (!ids.length) return showToast('No technicians selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_reject_technicians', user_ids:ids}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadPendingTechnicians(); loadStats(); }
+            else showToast(data.message || 'Failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    // Load Settings function
+    async function loadSettings() {
+        try {
+            // Fetch settings from API
+            const res = await fetch('../api/admin.php?action=get_settings');
+            const data = await res.json();
+            
+            // Check if request was successful
+            if (data.success && data.settings) {
+                // Populate form fields with fetched data
+                if (data.settings.company_name) document.getElementById('set_company_name').value = data.settings.company_name;
+                if (data.settings.site_name) document.getElementById('set_site_name').value = data.settings.site_name;
+                if (data.settings.site_desc) document.getElementById('set_site_desc').value = data.settings.site_desc;
+                if (data.settings.contact_email) document.getElementById('set_contact_email').value = data.settings.contact_email;
+                if (data.settings.contact_phone) document.getElementById('set_contact_phone').value = data.settings.contact_phone;
+                if (data.settings.address) document.getElementById('set_address').value = data.settings.address;
+            }
+        } catch (e) {
+            console.error('Settings error:', e);
+        }
+    }
+
+    // Save Settings
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const settings = {
+            company_name: document.getElementById('set_company_name').value,
+            site_name: document.getElementById('set_site_name').value,
+            site_desc: document.getElementById('set_site_desc').value,
+            contact_email: document.getElementById('set_contact_email').value,
+            contact_phone: document.getElementById('set_contact_phone').value,
+            address: document.getElementById('set_address').value
+        };
+        
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action: 'save_settings', settings})
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Settings saved!', 'success');
+            } else {
+                showToast('Failed to save settings.', 'error');
+            }
+        } catch (e) {
+            console.error('Save settings error:', e);
+            showToast('Network error while saving settings.', 'error');
+        }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        loadStats();
+        loadUsers();
+        loadRequests();
+        
+        // Initialize FAB visibility on first load
+        const fab = document.querySelector('.fab-actions');
+        if (fab) {
+            // Default hide unless settings section is active
+            const settingsActive = document.getElementById('section-settings').classList.contains('active');
+            fab.classList.toggle('is-hidden', !settingsActive);
+            if (settingsActive) setupFabObserver();
+        }
+        
+        // Language Toggle Logic - Handled by lang.js
+        // We only need to listen for changes if we want custom behavior
+        document.addEventListener('languageChanged', (e) => {
+            // Optional: Custom logic when language changes
+        });
+        
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', () => {
+             fetch('../api/auth.php?action=logout', { method: 'POST' })
+                .finally(() => {
+                    localStorage.removeItem('user');
+                    window.location.href = '../index.html';
+                });
+        });
+    });
+
+    // Intersection observer to auto-hide FAB when built-in Save is visible
+    function setupFabObserver() {
+        try {
+            const actions = document.querySelector('.settings-actions');
+            const fab = document.querySelector('.fab-actions');
+            if (!actions || !fab) return;
+            if (window.fabObserver) window.fabObserver.disconnect();
+            window.fabObserver = new IntersectionObserver((entries) => {
+                const entry = entries[0];
+                if (entry && entry.isIntersecting) {
+                    fab.classList.add('is-hidden');
+                } else {
+                    fab.classList.remove('is-hidden');
+                }
+            }, { root: null, threshold: 0.01 });
+            window.fabObserver.observe(actions);
+        } catch (e) {
+            // Fallback: keep FAB visible
+            const fab = document.querySelector('.fab-actions');
+            if (fab) fab.classList.remove('is-hidden');
+        }
+    }
+    // Load Users
+    async function loadUsers() {
+        const list = document.getElementById('users-list');
+        const empty = document.getElementById('users-empty');
+        const spinner = document.getElementById('users-loading');
+        const searchInput = document.getElementById('user-search');
+        const selectAll = document.getElementById('users-select-all');
+        list.innerHTML = '';
+        empty.style.display = 'none';
+        spinner.style.display = 'block';
+        try {
+            const res = await fetch('../api/admin.php?action=list_users');
+            const data = await res.json();
+            spinner.style.display = 'none';
+            if (data.success && data.users.length) {
+                const users = data.users;
+                function render(rows) {
+                    list.innerHTML = '';
+                    rows.forEach(u => {
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid var(--border-color)';
+                        tr.innerHTML = `
+                            <td style="padding: 15px 24px;"><input class="users-select" type="checkbox" value="${u.id}"></td>
+                            <td style="padding: 15px 24px;">
+                                <div style="font-weight: 600; color: var(--primary-color);">${u.name}</div>
+                                <div style="font-size: 0.85rem; color: var(--text-light);">${u.email}</div>
+                            </td>
+                            <td style="padding: 15px 24px;">${u.email}</td>
+                            <td style="padding: 15px 24px;">
+                                <span class="badge" style="background:${u.is_active? '#ecfdf5':'#fef2f2'}; color:${u.is_active? '#065f46':'#7f1d1d'};">
+                                    ${u.is_active ? 'Active' : 'Inactive'}
+                                </span>
+                            </td>
+                            <td style="padding: 15px 24px;">
+                                <select data-id="${u.id}" class="role-select" style="padding:8px; border:1px solid var(--border-color); border-radius:6px;">
+                                    <option value="customer" ${u.role==='customer'?'selected':''}>Customer</option>
+                                    <option value="technician" ${u.role==='technician'?'selected':''}>Technician</option>
+                                    <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+                                </select>
+                            </td>
+                            <td style="padding: 15px 24px; text-align: right;">
+                                <button class="btn btn-sm btn-primary" onclick="updateUserRole(${u.id})" title="Save role"><i class="fas fa-save"></i></button>
+                                <button class="btn btn-sm btn-outline" onclick="toggleUserActive(${u.id}, ${u.is_active?0:1})" title="Toggle active"><i class="fas ${u.is_active?'fa-user-slash':'fa-user-check'}"></i></button>
+                                <button class="btn btn-sm btn-text" onclick="openUserRequests(${u.id})" title="View requests"><i class="fas fa-list"></i></button>
+                            </td>
+                        `;
+                        list.appendChild(tr);
+                    });
+                }
+                render(users);
+                if (searchInput) {
+                    searchInput.oninput = () => {
+                        const q = searchInput.value.toLowerCase();
+                        const filtered = users.filter(u =>
+                            (u.name||'').toLowerCase().includes(q) ||
+                            (u.email||'').toLowerCase().includes(q) ||
+                            (u.role||'').toLowerCase().includes(q)
+                        );
+                        render(filtered);
+                        empty.style.display = filtered.length ? 'none' : 'table-row-group';
+                    };
+                }
+                if (selectAll) {
+                    selectAll.onchange = () => {
+                        document.querySelectorAll('.users-select').forEach(cb => cb.checked = selectAll.checked);
+                    };
+                }
+            } else {
+                empty.style.display = 'table-row-group';
+            }
+        } catch (e) {
+            spinner.style.display = 'none';
+            showToast('Failed to load users', 'error');
+        }
+    }
+
+    // Update User Role
+    async function updateUserRole(id) {
+        const select = document.querySelector(`.role-select[data-id="${id}"]`);
+        if (!select) return;
+        const role = select.value;
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'update_user_role', user_id:id, role})
+            });
+            const data = await res.json();
+            if (data.success) showToast('User role updated', 'success');
+            else showToast(data.message || 'Failed to update role', 'error');
+        } catch (e) {
+            showToast('Network error updating role', 'error');
+        }
+    }
+
+    // Toggle user active
+    async function toggleUserActive(id, isActive) {
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'toggle_user_active', user_id:id, is_active:isActive})
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success');
+                loadUsers();
+            } else {
+                showToast(data.message || 'Failed to update user', 'error');
+            }
+        } catch (e) {
+            showToast('Network error updating user', 'error');
+        }
+    }
+
+    // Requests
+    function openUserRequests(userId) {
+        showSection('requests', document.querySelectorAll('.menu-item')[3]);
+        loadRequests(userId);
+    }
+
+    async function loadRequests(userId = 0) {
+        const list = document.getElementById('req-list');
+        const empty = document.getElementById('req-empty');
+        const spinner = document.getElementById('req-loading');
+        const searchInput = document.getElementById('req-search');
+        const selectAll = document.getElementById('req-select-all');
+        list.innerHTML = '';
+        empty.style.display = 'none';
+        spinner.style.display = 'block';
+        try {
+            const url = userId ? `../api/admin.php?action=list_requests&user_id=${userId}` : '../api/admin.php?action=list_requests';
+            const res = await fetch(url);
+            const data = await res.json();
+            spinner.style.display = 'none';
+            if (data.success && data.requests.length) {
+                const requests = data.requests;
+                function render(rows) {
+                    list.innerHTML = '';
+                    rows.forEach(r => {
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid var(--border-color)';
+                        tr.innerHTML = `
+                            <td style="padding: 15px 24px;"><input class="req-select" type="checkbox" value="${r.id}"></td>
+                            <td style="padding: 15px 24px;">${r.user_name || r.user_id}</td>
+                            <td style="padding: 15px 24px;">${r.technician_name || r.technician_id || '-'}</td>
+                            <td style="padding: 15px 24px;">${r.service_type || '-'}</td>
+                            <td style="padding: 15px 24px;">
+                                <span class="badge" style="background:#eef2ff; color:#1e40af;">${r.status || '-'}</span>
+                            </td>
+                            <td style="padding: 15px 24px;">${r.created_at || '-'}</td>
+                            <td style="padding: 15px 24px; text-align: right;">
+                                <button class="btn btn-sm btn-outline" onclick="updateRequestStatus(${r.id}, 'approved')" title="Approve"><i class="fas fa-check"></i></button>
+                                <button class="btn btn-sm btn-outline" onclick="updateRequestStatus(${r.id}, 'completed')" title="Complete"><i class="fas fa-check-double"></i></button>
+                                <button class="btn btn-sm btn-outline" onclick="updateRequestStatus(${r.id}, 'cancelled')" title="Cancel"><i class="fas fa-times"></i></button>
+                            </td>
+                        `;
+                        list.appendChild(tr);
+                    });
+                }
+                render(requests);
+                if (searchInput) {
+                    searchInput.oninput = () => {
+                        const q = searchInput.value.toLowerCase();
+                        const filtered = requests.filter(r =>
+                            (r.user_name||'').toLowerCase().includes(q) ||
+                            (r.technician_name||'').toLowerCase().includes(q) ||
+                            (r.service_type||'').toLowerCase().includes(q) ||
+                            (r.status||'').toLowerCase().includes(q)
+                        );
+                        render(filtered);
+                        empty.style.display = filtered.length ? 'none' : 'table-row-group';
+                    };
+                }
+                if (selectAll) {
+                    selectAll.onchange = () => {
+                        document.querySelectorAll('.req-select').forEach(cb => cb.checked = selectAll.checked);
+                    };
+                }
+            } else {
+                empty.style.display = 'table-row-group';
+            }
+        } catch (e) {
+            spinner.style.display = 'none';
+            showToast('Failed to load requests', 'error');
+        }
+    }
+
+    // Update Request Status
+    async function updateRequestStatus(id, status) {
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'update_request_status', request_id:id, status})
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success');
+                loadRequests();
+                loadStats();
+            } else {
+                showToast(data.message || 'Failed to update request', 'error');
+            }
+        } catch (e) {
+            showToast('Network error updating request', 'error');
+        }
+    }
+
+    // Export CSV helpers
+    function toCSV(rows, headers) {
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const head = headers.map(h => esc(h.label)).join(',');
+        const body = rows.map(r => headers.map(h => esc(r[h.key])).join(',')).join('\n');
+        return head + '\n' + body;
+    }
+    function downloadCSV(content, filename) {
+        const blob = new Blob([content], {type: 'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function exportUsersCSV() {
+        const rows = [];
+        document.querySelectorAll('#users-list tr').forEach(tr => {
+            const tds = tr.querySelectorAll('td');
+            rows.push({
+                name: tds[0]?.querySelector('div')?.textContent || '',
+                email: tds[1]?.textContent || '',
+                active: tr.querySelector('.badge')?.textContent || '',
+                role: tr.querySelector('.role-select')?.value || ''
+            });
+        });
+        const csv = toCSV(rows, [
+            {label:'Name', key:'name'},
+            {label:'Email', key:'email'},
+            {label:'Active', key:'active'},
+            {label:'Role', key:'role'},
+        ]);
+        downloadCSV(csv, 'users.csv');
+    }
+    function getSelectedIds(selector) {
+        const ids = [];
+        document.querySelectorAll(selector).forEach(cb => { if (cb.checked) ids.push(parseInt(cb.value, 10)); });
+        return ids;
+    }
+    async function activateSelectedUsers() {
+        const ids = getSelectedIds('.users-select');
+        if (!ids.length) return showToast('No users selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_user_active', user_ids:ids, is_active:1}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadUsers(); }
+            else showToast(data.message || 'Failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+    async function deactivateSelectedUsers() {
+        const ids = getSelectedIds('.users-select');
+        if (!ids.length) return showToast('No users selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_user_active', user_ids:ids, is_active:0}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadUsers(); }
+            else showToast(data.message || 'Failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+    async function deleteSelectedUsers() {
+        const ids = getSelectedIds('.users-select');
+        if (!ids.length) return showToast('No users selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_delete_users', user_ids:ids}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadUsers(); }
+            else showToast(data.message || 'Failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+    document.getElementById('users-csv-input').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            const text = reader.result;
+            const lines = text.split(/\r?\n/).filter(l => l.trim().length);
+            if (!lines.length) return;
+            const header = lines[0].split(',').map(h => h.trim().toLowerCase());
+            const idxName = header.indexOf('name');
+            const idxEmail = header.indexOf('email');
+            const idxRole = header.indexOf('role');
+            const users = [];
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(',').map(c => c.trim());
+                const name = idxName >= 0 ? cols[idxName] : '';
+                const email = idxEmail >= 0 ? cols[idxEmail] : '';
+                const role = idxRole >= 0 ? cols[idxRole] : 'customer';
+                if (email) users.push({name, email, role});
+            }
+            fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'import_users', users}) })
+                .then(r => r.json()).then(data => {
+                    if (data.success) { showToast(data.message, 'success'); loadUsers(); }
+                    else showToast(data.message || 'Failed to import', 'error');
+                }).catch(() => showToast('Network error importing users', 'error'));
+        };
+        reader.readAsText(file);
+        this.value = '';
+    });
+    function exportRequestsCSV() {
+        const rows = [];
+        document.querySelectorAll('#req-list tr').forEach(tr => {
+            const tds = tr.querySelectorAll('td');
+            rows.push({
+                user: tds[0]?.textContent || '',
+                technician: tds[1]?.textContent || '',
+                type: tds[2]?.textContent || '',
+                status: tds[3]?.querySelector('.badge')?.textContent || '',
+                date: tds[4]?.textContent || ''
+            });
+        });
+        const csv = toCSV(rows, [
+            {label:'User', key:'user'},
+            {label:'Technician', key:'technician'},
+            {label:'Type', key:'type'},
+            {label:'Status', key:'status'},
+            {label:'Date', key:'date'},
+        ]);
+        downloadCSV(csv, 'requests.csv');
+    }
+    async function approveSelectedRequests() {
+        const ids = getSelectedIds('.req-select');
+        if (!ids.length) return showToast('No requests selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_request_status', request_ids:ids, status:'approved'}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadRequests(); loadStats(); }
+            else showToast(data.message || 'Failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+    async function completeSelectedRequests() {
+        const ids = getSelectedIds('.req-select');
+        if (!ids.length) return showToast('No requests selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_request_status', request_ids:ids, status:'completed'}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadRequests(); loadStats(); }
+            else showToast(data.message || 'Failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+    async function cancelSelectedRequests() {
+        const ids = getSelectedIds('.req-select');
+        if (!ids.length) return showToast('No requests selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_request_status', request_ids:ids, status:'cancelled'}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadRequests(); loadStats(); }
+            else showToast(data.message || 'Failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+</script>
+</body>
+</html>

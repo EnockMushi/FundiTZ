@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | FUNDI TZ</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<!-- Main navigation container -->
+<nav class="navbar">
+  <!-- Container for navbar content -->
+  <div class="container navbar-content">
+    <!-- Logo link to home page -->
+    <a href="index.html" class="logo">
+      <!-- Tools icon -->
+      <i class="fas fa-tools"></i> 
+      <!-- Site name with translation attribute -->
+      <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <!-- Navigation links container -->
+    <div class="nav-links">
+      <!-- Home link -->
+      <a href="index.html" data-i18n="home">Home</a>
+      <!-- Find Technicians link -->
+      <a href="technicians.html" data-i18n="find_technician">Find Technicians</a>
+      
+      <!-- Language Toggle Button -->
+      <button id="lang-toggle-btn" class="btn btn-sm btn-outline" style="color: var(--primary-color); border-color: var(--border-color);">
+        <!-- Globe icon -->
+        <i class="fas fa-globe"></i> English
+      </button>
+
+      <!-- Authentication Links Container -->
+      <div id="auth-buttons" style="display: flex; gap: 15px; align-items: center;">
+        <!-- Content injected by JavaScript based on login state -->
+      </div>
+    </div>
+    
+    <!-- Mobile menu toggle button -->
+    <div class="mobile-toggle">
+      <!-- Hamburger icon -->
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Login Section -->
+<section class="section" style="min-height: 80vh; display: flex; align-items: center;">
+    <div class="container">
+        <div class="auth-container fade-in-up">
+            <h2 class="text-center" style="margin-bottom: 30px; color: var(--primary-color);">
+                <i class="fas fa-sign-in-alt"></i> <span data-i18n="login">Login</span>
+            </h2>
+            
+            <div id="error-msg" style="display:none; background-color: #ffebee; color: var(--danger-color); padding: 15px; border-radius: var(--border-radius); margin-bottom: 20px; text-align: center;"></div>
+            <div id="success-msg" style="display:none; background-color: #e8f5e9; color: var(--success-color); padding: 15px; border-radius: var(--border-radius); margin-bottom: 20px; text-align: center;"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email" data-i18n="email_placeholder">Email Address</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-envelope" style="position: absolute; left: 16px; top: 16px; color: var(--text-light);"></i>
+                        <input id="email" name="email" type="email" required data-i18n="enter_email" placeholder="Enter your email" style="padding-left: 48px;">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" data-i18n="password_placeholder">Password</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-lock" style="position: absolute; left: 16px; top: 16px; color: var(--text-light);"></i>
+                        <input id="password" name="password" type="password" required data-i18n="enter_password" placeholder="Enter your password" style="padding-left: 48px;">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                    <span data-i18n="login_button">Login</span>
+                </button>
+            </form>
+            
+            <div class="text-center" style="margin-top: 24px; font-size: 0.95rem;">
+                <p><span data-i18n="no_account">Don't have an account?</span> <a href="register.html" class="text-accent" style="font-weight: 600;"><span data-i18n="register">Register</span></a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        
+        <div class="social-links" style="margin-top: 20px;">
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="#" style="color: white;"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+          <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+          <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+      <p style="font-size: 0.8rem; margin-top: 10px; opacity: 0.7;">Enock Made this site!</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+    // Enock Made this site!
+    
+    // Event listener for DOMContentLoaded to initialize the page
+    document.addEventListener('DOMContentLoaded', () => {
+        // Update authentication UI based on user state
+        updateAuthUI();
+        
+        // Listen for language changes to update dynamic content
+        document.addEventListener('languageChanged', () => {
+            updateAuthUI();
+        });
+    });
+
+    // Function to update authentication UI elements
+    function updateAuthUI() {
+        // Get the auth buttons container
+        const authButtons = document.getElementById('auth-buttons');
+        // Retrieve user data from local storage
+        const user = JSON.parse(localStorage.getItem('user'));
+        // Get current translations
+        const t = translations[currentLang];
+        
+        // Check if user is logged in
+        if (user) {
+            // Default dashboard link
+            let dashboardLink = 'dashboard.html';
+            // Adjust link based on user role
+            if (user.role === 'technician') dashboardLink = 'technician_dashboard.html';
+            if (user.role === 'admin') dashboardLink = 'admin/index.html';
+            
+            // Render logged-in state
+            authButtons.innerHTML = `
+                <a href="${dashboardLink}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-user-circle"></i> ${user.name}
+                </a>
+                <button id="logout-btn" class="btn btn-sm btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> ${t.logout}
+                </button>
+            `;
+        } else {
+            // Render logged-out state
+            authButtons.innerHTML = `
+                <a href="login.html" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i> ${t.login}
+                </a>
+                <a href="register.html" class="btn btn-sm btn-primary">
+                    <i class="fas fa-user-plus"></i> ${t.register}
+                </a>
+            `;
+        }
+    }
+
+    // Function to handle user logout
+    function logout() {
+        // Call logout API
+        fetch('api/auth.php?action=logout', { method: 'POST' })
+            .finally(() => {
+                // Remove user from local storage
+                localStorage.removeItem('user');
+                // Reload page to reset state
+                window.location.reload();
+            });
+    }
+
+    // Event listener for login form submission
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+        // Prevent default form submission
+        e.preventDefault();
+        
+        // Create FormData object from form
+        const formData = new FormData(this);
+        // Convert FormData to object
+        const data = Object.fromEntries(formData.entries());
+        
+        // Get submit button
+        const btn = this.querySelector('button[type="submit"]');
+        // Store original button text
+        const originalText = btn.innerHTML;
+        // Show loading state
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+        // Disable button
+        btn.disabled = true;
+        
+        // Send login request to API
+        fetch('api/auth.php?action=login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json()) // Parse JSON response
+        .then(result => {
+            // Check if login was successful
+            if (result.success) {
+                // Show success message
+                document.getElementById('success-msg').textContent = 'Login successful! Redirecting...';
+                document.getElementById('success-msg').style.display = 'block';
+                document.getElementById('error-msg').style.display = 'none';
+                
+                // Store user info in local storage
+                localStorage.setItem('user', JSON.stringify(result.user));
+                
+                // Redirect based on user role after delay
+                setTimeout(() => {
+                    if (result.user.role === 'technician') {
+                        window.location.href = 'technician_dashboard.html';
+                    } else if (result.user.role === 'admin') {
+                        window.location.href = 'admin/index.html';
+                    } else {
+                        window.location.href = 'dashboard.html'; // Redirect customers to their dashboard
+                    }
+                }, 1500);
+            } else {
+                // Show error message
+                document.getElementById('error-msg').textContent = result.message;
+                document.getElementById('error-msg').style.display = 'block';
+                document.getElementById('success-msg').style.display = 'none';
+                // Reset button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            // Log error
+            console.error('Error:', error);
+            // Show generic error message
+            document.getElementById('error-msg').textContent = 'An error occurred. Please try again.';
+            document.getElementById('error-msg').style.display = 'block';
+            // Reset button
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!-- Enock Made this site! -->
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technician Dashboard | FUNDI TZ</title>
+  
+  <!-- Google Fonts: Inter for professional typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons for UI elements -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Main Stylesheet with professional design system -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  
+  <style>
+    /* Dashboard specific styles */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    .status-card {
+      background: #fff;
+      padding: 30px;
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 40px;
+      border-left: 5px solid var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .tech-card {
+      background: #fff;
+      padding: 40px 30px;
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      transition: var(--transition);
+      border: 1px solid rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+    }
+
+    .tech-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .tech-card i {
+      font-size: 3.5rem;
+      color: var(--primary-color);
+      margin-bottom: 25px;
+      background: rgba(15, 23, 42, 0.05);
+      padding: 20px;
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tech-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
+
+    .tech-card p {
+      color: var(--text-light);
+      margin-bottom: 25px;
+      flex-grow: 1;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar: Standardized across all pages -->
+<nav class="navbar">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <i class="fas fa-tools"></i>
+      <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <div class="nav-links">
+      <!-- Search Form -->
+      <form action="technicians.html" method="get" class="search-form" style="display:flex; gap:10px;">
+        <input name="q" data-i18n="search_placeholder" placeholder="tafuta fundi..." style="margin-bottom:0; width:200px;">
+        <button type="submit" class="btn btn-secondary" style="padding: 10px 20px;">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+
+      <!-- Language Toggle -->
+      <button id="lang-toggle-btn" class="btn btn-outline btn-sm">English</button>
+
+      <!-- Auth Links (User is logged in on this page) -->
+      <div class="auth-links" style="display: flex; gap: 15px; align-items: center;">
+        <a href="technician_dashboard.html" class="active-link">
+          <i class="fas fa-tachometer-alt"></i> <span data-i18n="dashboard">Dashibodi</span>
+        </a>
+        <a href="#" id="logout-btn" class="logout">
+          <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Toka</span>
+        </a>
+      </div>
+    </div>
+    
+    <!-- Mobile Menu Toggle -->
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Dashboard Section -->
+<section class="container fade-in-up" style="padding: 80px 20px;">
+    
+    <!-- Welcome Header -->
+    <div class="dashboard-header">
+        <div>
+            <h1 class="section-title" style="margin-bottom: 10px;"><span data-i18n="welcome">Welcome</span>, <span id="user-name" style="color: var(--accent-color);">User</span>!</h1>
+            <p class="text-muted" data-i18n="manage_profile_desc">Manage your profile and view your status.</p>
+        </div>
+        <div id="date-display" class="badge" style="background: var(--bg-body); color: var(--text-color); font-size: 1rem; padding: 10px 20px;"></div>
+    </div>
+    
+    <!-- Status Card: Shows verification status -->
+    <div class="status-card">
+        <div style="flex-grow: 1;">
+            <h3 style="margin-bottom: 10px;" data-i18n="profile_status">Profile Status</h3>
+            <p style="margin: 0; color: var(--text-light);" id="status-desc" data-i18n="checking_status">Checking status...</p>
+        </div>
+        <span id="status-badge" class="badge" style="font-size: 1rem; padding: 10px 20px; background-color: #f39c12;">
+            Loading...
+        </span>
+    </div>
+    
+    <!-- Action Grid -->
+    <div class="tech-grid">
+        
+        <!-- Upload ID Card -->
+        <div class="tech-card">
+            <i class="fas fa-id-card"></i>
+            <h3 data-i18n="upload_id_title">Upload ID</h3>
+            <p data-i18n="upload_id_desc">Verify your identity to get approved.</p>
+            <a href="technician_upload.html" class="btn btn-outline" style="width: 100%;"><span data-i18n="upload_doc_btn">Upload Document</span></a>
+        </div>
+        
+        <!-- Edit Profile Card -->
+        <div class="tech-card">
+            <i class="fas fa-user-edit"></i>
+            <h3 data-i18n="edit_profile_title">Edit Profile</h3>
+            <p data-i18n="edit_profile_desc">Update your category, location, and bio.</p>
+            <a href="technician_profile.html" class="btn btn-outline" style="width: 100%;"><span data-i18n="edit_profile_btn">Edit Profile</span></a>
+        </div>
+        
+        <!-- Service Requests Card -->
+        <div class="tech-card">
+            <i class="fas fa-clipboard-list"></i>
+            <h3 data-i18n="service_requests_title">Service Requests</h3>
+            <p data-i18n="service_requests_desc">View jobs requested by customers.</p>
+            <a href="technician_requests.html" class="btn btn-outline" style="width: 100%;"><span data-i18n="view_requests_btn">View Requests</span></a>
+        </div>
+        
+    </div>
+</section>
+
+<!-- Footer -->
+<footer style="background: var(--primary-color); color: white; padding: 60px 0 20px; margin-top: 80px;">
+  <div class="container">
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
+      <div>
+        <h3 style="margin-bottom: 20px; color: white;">FUNDI TZ</h3>
+        <p data-i18n="footer_about" style="color: #94a3b8;">FUNDI TZ is a platform connecting customers with the best technicians in Tanzania.</p>
+      </div>
+      <div>
+        <h4 style="margin-bottom: 20px; color: white;" data-i18n="footer_links">Quick Links</h4>
+        <ul style="list-style: none; padding: 0;">
+          <li style="margin-bottom: 10px;"><a href="index.html" style="color: #94a3b8; text-decoration: none;" data-i18n="home">Home</a></li>
+          <li style="margin-bottom: 10px;"><a href="technicians.html" style="color: #94a3b8; text-decoration: none;" data-i18n="find_technician">Find Technician</a></li>
+          <li style="margin-bottom: 10px;"><a href="register.html" style="color: #94a3b8; text-decoration: none;" data-i18n="register">Register</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="margin-bottom: 20px; color: white;" data-i18n="footer_legal">Legal</h4>
+        <ul style="list-style: none; padding: 0;">
+            <li style="margin-bottom: 10px;"><a href="privacy_policy.html" style="color: #94a3b8; text-decoration: none;" data-i18n="privacy_policy">Privacy Policy</a></li>
+            <li style="margin-bottom: 10px;"><a href="terms_of_service.html" style="color: #94a3b8; text-decoration: none;" data-i18n="terms_service">Terms of Service</a></li>
+            <li style="margin-bottom: 10px;"><a href="licensing.html" style="color: #94a3b8; text-decoration: none;" data-i18n="licensing">Licensing</a></li>
+        </ul>
+      </div>
+    </div>
+    <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; text-align: center; color: #94a3b8;">
+      <p>&copy; 2025 FUNDI TZ. <span data-i18n="rights_reserved">All rights reserved.</span> | Enock Made this site!</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Language Script -->
+<script src="assets/js/lang.js"></script>
+
+<script>
+    // Check if user is logged in
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+        window.location.href = 'login.html';
+    }
+    
+    const user = JSON.parse(userStr);
+    
+    // Set user name
+    document.getElementById('user-name').textContent = user.name;
+    
+    // Set current date
+    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('date-display').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
+    // Logout function
+    document.getElementById('logout-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    });
+
+    // Mobile menu toggle
+    const mobileToggle = document.querySelector('.mobile-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    
+    mobileToggle.addEventListener('click', () => {
+        navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+        if (navLinks.style.display === 'flex') {
+            navLinks.style.flexDirection = 'column';
+            navLinks.style.position = 'absolute';
+            navLinks.style.top = '70px';
+            navLinks.style.left = '0';
+            navLinks.style.width = '100%';
+            navLinks.style.background = 'white';
+            navLinks.style.padding = '20px';
+            navLinks.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+        }
+    });
+
+    // Fetch technician status
+    async function checkStatus() {
+        try {
+            const response = await fetch(`api/technicians.php?id=${user.id}`);
+            const data = await response.json();
+            
+            if (data.success && data.technician) {
+                const status = data.technician.status; // verified, pending, rejected, incomplete
+                const badge = document.getElementById('status-badge');
+                const desc = document.getElementById('status-desc');
+                
+                // Update badge color and text based on status
+                if (status === 'verified') {
+                    badge.style.backgroundColor = '#2ecc71'; // Green
+                    badge.textContent = translations[currentLang].status_verified || 'Verified';
+                    desc.textContent = translations[currentLang].status_verified_desc || 'Your account is active and visible.';
+                } else if (status === 'pending') {
+                    badge.style.backgroundColor = '#f39c12'; // Orange
+                    badge.textContent = translations[currentLang].status_pending || 'Pending';
+                    desc.textContent = translations[currentLang].status_pending_desc || 'Your account is under review.';
+                } else if (status === 'rejected') {
+                    badge.style.backgroundColor = '#e74c3c'; // Red
+                    badge.textContent = translations[currentLang].status_rejected || 'Rejected';
+                    desc.textContent = translations[currentLang].status_rejected_desc || 'Your profile was rejected. Please update your documents.';
+                } else {
+                    badge.style.backgroundColor = '#95a5a6'; // Gray
+                    badge.textContent = translations[currentLang].status_incomplete || 'Incomplete';
+                    desc.textContent = translations[currentLang].status_incomplete_desc || 'Please complete your profile.';
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching status:', error);
+            document.getElementById('status-badge').textContent = 'Error';
+        }
+    }
+
+    // Call status check
+    checkStatus();
+    
+    // Listen for language change to update status text dynamically
+    document.addEventListener('languageChanged', () => {
+        checkStatus(); // Re-fetch or re-render status text
+    });
+</script>
+
+</body>
+</html>

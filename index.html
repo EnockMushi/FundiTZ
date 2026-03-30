@@ -1,0 +1,419 @@
+<!-- Enock Made this site! -->
+<!doctype html>
+<html lang="sw">
+<head>
+  <!-- Character encoding for the document -->
+  <meta charset="utf-8">
+  <!-- Viewport setting for responsive design on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Page title displayed in browser tab -->
+  <title>FUNDI TZ | Professional Technician Services</title>
+  
+  <!-- Google Fonts: Inter font family for modern, clean typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome: Icon library for UI elements -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Styles: Main stylesheet for the application -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- Navigation Bar: Sticky header with logo and links -->
+<nav class="navbar">
+  <!-- Container to center and constrain navbar content -->
+  <div class="container navbar-content">
+    <!-- Logo area linking to homepage -->
+    <a href="index.html" class="logo">
+      <!-- Icon representing services -->
+      <i class="fas fa-tools"></i> 
+      <!-- Brand name with translation data attribute -->
+      <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <!-- Navigation links wrapper -->
+    <div class="nav-links">
+      <!-- Link to Home page (active state) -->
+      <a href="index.html" class="active" data-i18n="home">Home</a>
+      <!-- Link to Technicians listing page -->
+      <a href="technicians.html" data-i18n="find_technician">Find Technicians</a>
+      
+      <!-- Language Toggle Button: Switches between English and Swahili -->
+      <button id="lang-toggle-btn" class="btn btn-sm btn-outline" style="color: var(--primary-color); border-color: var(--border-color);">
+        <i class="fas fa-globe"></i> English
+      </button>
+
+      <!-- Authentication Buttons Area: Populated dynamically via JS -->
+      <div id="auth-buttons" style="display: flex; gap: 15px; align-items: center;">
+        <!-- JS will inject Login/Register or User Profile/Logout buttons here -->
+      </div>
+    </div>
+    
+    <!-- Mobile Menu Toggle: Hamburger icon for small screens -->
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section: Main landing area with call to action -->
+<section class="hero">
+  <!-- Content container with fade-in animation -->
+  <div class="container fade-in-up">
+    <!-- Main headline -->
+    <h1 data-i18n="hero_title">Reliable Home Repair Solutions</h1>
+    <!-- Subheadline / Value proposition -->
+    <p data-i18n="hero_subtitle">Connect with verified technicians quickly and securely.</p>
+    
+    <!-- Call to Action Buttons Container -->
+    <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+      <!-- Primary CTA: Find Technician -->
+      <a href="technicians.html" class="btn btn-accent btn-lg">
+        <i class="fas fa-search"></i> <span data-i18n="find_button">Find a Technician Now</span>
+      </a>
+      <!-- Secondary CTA: Register as Professional -->
+      <a href="register.html" class="btn btn-outline btn-lg">
+        <i class="fas fa-tools"></i> <span data-i18n="register">Join as Pro</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section: Highlighting key benefits -->
+<section class="section" style="background-color: var(--bg-body);">
+  <div class="container">
+    <!-- Section Title -->
+    <h2 data-i18n="features_title">Why Choose Us?</h2>
+    
+    <!-- Grid layout for feature cards -->
+    <div class="features-grid">
+      <!-- Feature Card 1: Verified Technicians -->
+      <div class="feature-card fade-in-up">
+        <div class="feature-icon">
+          <i class="fas fa-user-check"></i>
+        </div>
+        <h3 data-i18n="feat_1_title">Verified Technicians</h3>
+        <p data-i18n="feat_1_desc">Every technician undergoes a strict verification process.</p>
+      </div>
+      
+      <!-- Feature Card 2: Secure Payments -->
+      <div class="feature-card fade-in-up" style="animation-delay: 0.2s;">
+        <div class="feature-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <h3 data-i18n="feat_2_title">Secure Payments</h3>
+        <p data-i18n="feat_2_desc">Payments are processed securely via M-Pesa.</p>
+      </div>
+      
+      <!-- Feature Card 3: Quality Service -->
+      <div class="feature-card fade-in-up" style="animation-delay: 0.4s;">
+        <div class="feature-icon">
+          <i class="fas fa-star"></i>
+        </div>
+        <h3 data-i18n="feat_3_title">Quality Service</h3>
+        <p data-i18n="feat_3_desc">We ensure you get the best service on time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Technicians Section: Displaying top/featured profiles -->
+<section class="section">
+  <div class="container">
+    <!-- Section Title -->
+    <h2 data-i18n="technicians_title">Our Technicians</h2>
+    
+    <!-- Loading Spinner: Shown while data is fetching -->
+    <div id="loading-techs" class="text-center">
+      <i class="fas fa-spinner fa-spin fa-3x" style="color: var(--primary-color);"></i>
+    </div>
+    
+    <!-- Grid Container for Technician Cards -->
+    <div class="tech-grid" id="tech-list">
+      <!-- Technician cards will be injected here by JavaScript -->
+    </div>
+    
+    <!-- View All Button -->
+    <div class="text-center" style="margin-top: 40px;">
+      <a href="technicians.html" class="btn btn-primary">
+        <span data-i18n="browse_techs_desc">View All Technicians</span> <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Site Footer: Links, Legal, and Contact Info -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <!-- Brand Column -->
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        
+        <!-- Social Media Icons -->
+        <div class="social-links" style="margin-top: 20px;">
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="#" style="color: white;"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      
+      <!-- Quick Links Column -->
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Legal Links Column -->
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Info Column -->
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> <span id="footer-address">Dar es Salaam, Tanzania</span></li>
+          <li><i class="fas fa-phone"></i> <span id="footer-phone">+255 700 000 000</span></li>
+          <li><i class="fas fa-envelope"></i> <span id="footer-email">info@funditz.com</span></li>
+        </ul>
+      </div>
+    </div>
+    
+    <!-- Footer Bottom: Copyright and Signature -->
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+      <!-- Signature requested by user -->
+      <p style="font-size: 0.8rem; margin-top: 10px; opacity: 0.7;">Enock Made this site!</p>
+    </div>
+  </div>
+</footer>
+
+<!-- External Scripts -->
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+  // Enock Made this site!
+  
+  // Event listener for DOMContentLoaded to initialize the page
+  document.addEventListener('DOMContentLoaded', () => {
+    // Load and apply site settings from Admin
+    loadSiteSettings();
+    // Update authentication UI based on user state
+    updateAuthUI();
+    // Fetch featured technicians to display
+    fetchFeaturedTechnicians();
+    
+    // Listen for language changes to update dynamic content
+    document.addEventListener('languageChanged', () => {
+        // Update auth UI again with new language
+        updateAuthUI();
+        // Re-fetch technicians to update text if needed (or just re-render)
+        fetchFeaturedTechnicians();
+        // Re-apply site settings after language switches
+        applySettingsToTranslations();
+    });
+  });
+
+  // Fetch and apply site settings (site name, description, contacts)
+  async function loadSiteSettings() {
+    try {
+      const res = await fetch('api/admin.php?action=get_settings');
+      const data = await res.json();
+      if (data.success && data.settings) {
+        window.siteSettings = data.settings || {};
+        applySettingsToTranslations();
+        // Update contact info in footer
+        if (siteSettings.address) {
+          const el = document.getElementById('footer-address');
+          if (el) el.textContent = siteSettings.address;
+        }
+        if (siteSettings.contact_phone) {
+          const el = document.getElementById('footer-phone');
+          if (el) el.textContent = siteSettings.contact_phone;
+        }
+        if (siteSettings.contact_email) {
+          const el = document.getElementById('footer-email');
+          if (el) el.textContent = siteSettings.contact_email;
+        }
+        // Update page title
+        if (siteSettings.site_name) {
+          document.title = `${siteSettings.site_name} | Professional Technician Services`;
+        }
+        // Trigger a language refresh so i18n nodes pick up updated values
+        if (typeof setLanguage === 'function') {
+          setLanguage(currentLang);
+        } else {
+          document.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: currentLang } }));
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load site settings:', e);
+    }
+  }
+
+  // Map settings into translation keys so i18n elements update automatically
+  function applySettingsToTranslations() {
+    if (!window.siteSettings) return;
+    const s = window.siteSettings;
+    try {
+      Object.keys(translations).forEach(lang => {
+        if (s.site_name) translations[lang].site_name = s.site_name;
+        if (s.site_desc) {
+          // Use site description where helpful
+          translations[lang].footer_about = s.site_desc;
+          translations[lang].hero_subtitle = s.site_desc;
+        }
+      });
+    } catch (e) {
+      console.warn('Unable to apply settings to translations:', e);
+    }
+  }
+
+  // Function to update authentication UI elements
+  function updateAuthUI() {
+    // Get the auth buttons container
+    const authButtons = document.getElementById('auth-buttons');
+    // Retrieve user data from local storage
+    const user = JSON.parse(localStorage.getItem('user'));
+    // Get current translations
+    const t = translations[currentLang];
+    
+    // Check if user is logged in
+    if (user) {
+        // Default dashboard link
+        let dashboardLink = 'dashboard.html';
+        // Adjust link based on user role
+        if (user.role === 'technician') dashboardLink = 'technician_dashboard.html';
+        if (user.role === 'admin') dashboardLink = 'admin/index.html';
+        
+        // Render logged-in state
+        authButtons.innerHTML = `
+            <a href="${dashboardLink}" class="btn btn-sm btn-primary">
+                <i class="fas fa-user-circle"></i> ${user.name}
+            </a>
+            <button id="logout-btn" class="btn btn-sm btn-secondary" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> ${t.logout}
+            </button>
+        `;
+    } else {
+        // Render logged-out state
+        authButtons.innerHTML = `
+            <a href="login.html" class="btn btn-sm btn-secondary">
+                <i class="fas fa-sign-in-alt"></i> ${t.login}
+            </a>
+            <a href="register.html" class="btn btn-sm btn-primary">
+                <i class="fas fa-user-plus"></i> ${t.register}
+            </a>
+        `;
+    }
+  }
+
+  // Function to handle user logout
+  function logout() {
+    // Call logout API
+    fetch('api/auth.php?action=logout', { method: 'POST' })
+      .finally(() => {
+        // Remove user from local storage
+        localStorage.removeItem('user');
+        // Reload page to reset state
+        window.location.reload();
+      });
+  }
+
+  // Function to fetch and display featured technicians
+  function fetchFeaturedTechnicians() {
+    // Get list container
+    const list = document.getElementById('tech-list');
+    // Get spinner element
+    const spinner = document.getElementById('loading-techs');
+    // Get translations
+    const t = translations[currentLang];
+    
+    // Show spinner
+    spinner.style.display = 'block';
+    // Clear list
+    list.innerHTML = '';
+    
+    // Fetch featured technicians from API
+    fetch('api/technicians.php?action=featured')
+      .then(res => res.json()) // Parse JSON response
+      .then(data => {
+        // Hide spinner
+        spinner.style.display = 'none';
+        
+        // Check if request was successful and has data
+        if (data.success && data.technicians && data.technicians.length > 0) {
+          // Loop through each technician
+          data.technicians.forEach((tech, index) => {
+            // Create card element
+            const card = document.createElement('div');
+            // Add classes for styling and animation
+            card.className = 'tech-card fade-in-up';
+            // Stagger animation delay
+            card.style.animationDelay = `${index * 0.1}s`;
+            
+            // Set default avatar if none provided
+            const avatar = tech.photo || null;
+            
+            // Set card HTML content
+            card.innerHTML = `
+                <div class="tech-header">
+                    <div class="tech-avatar">
+                        ${avatar ? `<img src="${avatar}" alt="${tech.name}">` : '<i class="fas fa-user"></i>'}
+                    </div>
+                </div>
+                <div class="tech-body">
+                    <div class="tech-profession">${tech.profession}</div>
+                    <h3 class="tech-name">${tech.name}</h3>
+                    
+                    <div class="tech-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> ${tech.location}</span>
+                        <span><i class="fas fa-star" style="color: #f59e0b;"></i> ${tech.rating || 'New'}</span>
+                    </div>
+                    
+                    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 0;">
+                        ${tech.experience || 0} ${t.years_experience}
+                    </p>
+                </div>
+                <div class="tech-actions">
+                    <a href="request_service.html?tech_id=${tech.id}" class="btn btn-primary" style="width: 100%; display: block; text-align: center;">
+                        ${t.book_now}
+                    </a>
+                </div>
+            `;
+            // Append card to list
+            list.appendChild(card);
+          });
+        } else {
+          // Show no results message
+          list.innerHTML = `<p class="text-center text-muted" style="grid-column: 1/-1;">${t.failed_load || 'No technicians found.'}</p>`;
+        }
+      })
+      .catch(err => {
+        // Log error
+        console.error(err);
+        // Hide spinner
+        spinner.style.display = 'none';
+        // Show error message
+        list.innerHTML = `<p class="text-center text-danger" style="grid-column: 1/-1;">${t.failed_load}</p>`;
+      });
+  }
+</script>
+</body>
+</html>

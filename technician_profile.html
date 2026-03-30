@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Profile | FUNDI TZ</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a href="index.html" class="logo">
+      <i class="fas fa-tools"></i> FUNDI TZ
+    </a>
+
+    <div class="nav-links">
+      <a href="technician_dashboard.html">
+        <i class="fas fa-tachometer-alt"></i> <span data-i18n="dashboard">Dashibodi</span>
+      </a>
+      <button id="lang-toggle-btn" class="btn btn-sm btn-outline" style="color: var(--primary-color); border-color: var(--primary-color);">
+        <i class="fas fa-globe"></i> English
+      </button>
+      <a href="#" id="logout-btn" class="btn btn-sm btn-primary">
+        <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Toka</span>
+      </a>
+    </div>
+    
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Profile Edit Section -->
+<section class="section">
+    <div class="container">
+        <div class="section-header text-center">
+            <h1 data-i18n="edit_profile_title" class="section-title">Edit Profile</h1>
+            <p data-i18n="edit_profile_desc" class="section-subtitle">Update your personal information and professional details.</p>
+        </div>
+        
+        <div class="auth-container fade-in-up" style="max-width: 800px; margin: 0 auto;">
+            
+            <div id="message" class="alert" style="display: none;"></div>
+            
+            <form id="profile-form">
+                <div class="grid-container" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="name" data-i18n="name_placeholder">Full Name</label>
+                        <input type="text" id="name" name="name" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone" data-i18n="phone_placeholder">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="profession" data-i18n="profession_placeholder">Profession</label>
+                    <select id="profession" name="profession" class="form-control" required>
+                        <option value="">Select Profession</option>
+                        <option value="Electrician">Electrician</option>
+                        <option value="Plumber">Plumber</option>
+                        <option value="Carpenter">Carpenter</option>
+                        <option value="Painter">Painter</option>
+                        <option value="Mason">Mason</option>
+                        <option value="Mechanic">Mechanic</option>
+                        <option value="Welder">Welder</option>
+                        <option value="AC Repair">AC Repair</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location" data-i18n="location_placeholder">Location</label>
+                    <input type="text" id="location" name="location" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="about" data-i18n="about_placeholder">About You</label>
+                    <textarea id="about" name="about" rows="4" class="form-control" placeholder="Describe your skills and experience..."></textarea>
+                </div>
+
+                <div class="form-group" style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> <span data-i18n="save_changes">Save Changes</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <h3><i class="fas fa-tools"></i> FUNDI TZ</h3>
+        <p data-i18n="footer_desc">Connecting you with trusted local professionals for all your home service needs.</p>
+      </div>
+      <div class="footer-links">
+        <h4 data-i18n="quick_links">Quick Links</h4>
+        <ul>
+          <li><a href="index.html" data-i18n="home">Home</a></li>
+          <li><a href="technicians.html" data-i18n="find_technician">Find a Technician</a></li>
+          <li><a href="register.html" data-i18n="become_technician">Become a Professional</a></li>
+          <li><a href="login.html" data-i18n="login">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4 data-i18n="legal">Legal</h4>
+        <ul>
+          <li><a href="privacy_policy.html" data-i18n="privacy_policy">Privacy Policy</a></li>
+          <li><a href="terms_of_service.html" data-i18n="terms_of_service">Terms of Service</a></li>
+          <li><a href="licensing.html" data-i18n="licensing">Licensing</a></li>
+        </ul>
+      </div>
+      <div class="footer-social">
+        <h4 data-i18n="follow_us">Follow Us</h4>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 FundiTZ. All rights reserved.</p>
+      <p class="signature">Enock Made this site!</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script>
+    const BASE_URL = 'http://localhost/FundiTZ/';
+    
+    // Check authentication
+    const user = JSON.parse(sessionStorage.getItem('user'));
+    if (!user || user.role !== 'technician') {
+        window.location.href = 'login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProfile();
+        
+        // Mobile menu toggle
+        const mobileToggle = document.querySelector('.mobile-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        
+        mobileToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = mobileToggle.querySelector('i');
+            if (navLinks.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+        
+        // Logout handler
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            sessionStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+
+        // Form submission
+        document.getElementById('profile-form').addEventListener('submit', handleProfileUpdate);
+    });
+
+    function loadProfile() {
+        fetch(`${BASE_URL}api/profile.php?user_id=${user.id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const p = data.profile;
+                    document.getElementById('name').value = p.name || '';
+                    document.getElementById('phone').value = p.phone || '';
+                    document.getElementById('profession').value = p.profession || '';
+                    document.getElementById('location').value = p.location || '';
+                    document.getElementById('about').value = p.about || '';
+                }
+            })
+            .catch(error => console.error('Error loading profile:', error));
+    }
+
+    function handleProfileUpdate(e) {
+        e.preventDefault();
+        
+        const btn = e.target.querySelector('button[type="submit"]');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        btn.disabled = true;
+
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+        data.user_id = user.id;
+
+        fetch(`${BASE_URL}api/profile.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(res => {
+            const msgDiv = document.getElementById('message');
+            msgDiv.style.display = 'block';
+            
+            if (res.success) {
+                msgDiv.className = 'alert alert-success';
+                msgDiv.textContent = 'Profile updated successfully!';
+                
+                // Update session storage if name changed
+                if (data.name) {
+                    user.name = data.name;
+                    sessionStorage.setItem('user', JSON.stringify(user));
+                }
+            } else {
+                msgDiv.className = 'alert alert-danger';
+                msgDiv.textContent = res.message || 'Update failed';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            const msgDiv = document.getElementById('message');
+            msgDiv.style.display = 'block';
+            msgDiv.className = 'alert alert-danger';
+            msgDiv.textContent = 'An error occurred. Please try again.';
+        })
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Requests | FUNDI TZ</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  
+  <style>
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .status-pending { background-color: #f59e0b; }
+    .status-accepted { background-color: #3b82f6; }
+    .status-completed { background-color: #10b981; }
+    .status-cancelled { background-color: #ef4444; }
+    
+    .action-btn {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-right: 5px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .action-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .btn-accept { background-color: #3b82f6; color: white; }
+    .btn-complete { background-color: #10b981; color: white; }
+    .btn-cancel { background-color: #ef4444; color: white; }
+    
+    .request-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: transform 0.3s ease;
+        border: 1px solid var(--border-color);
+    }
+    .request-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .request-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 15px;
+    }
+    .request-body {
+        margin-bottom: 20px;
+    }
+    .request-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    .info-row {
+        display: flex;
+        margin-bottom: 8px;
+    }
+    .info-label {
+        width: 120px;
+        font-weight: 600;
+        color: var(--text-light);
+    }
+    .info-value {
+        color: var(--text-color);
+        flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a href="index.html" class="logo">
+      <i class="fas fa-tools"></i> FUNDI TZ
+    </a>
+
+    <div class="nav-links">
+      <a href="technician_dashboard.html">
+        <i class="fas fa-tachometer-alt"></i> <span data-i18n="dashboard">Dashibodi</span>
+      </a>
+      <button id="lang-toggle-btn" class="btn btn-sm btn-outline" style="color: var(--primary-color); border-color: var(--primary-color);">
+        <i class="fas fa-globe"></i> English
+      </button>
+      <a href="#" id="logout-btn" class="btn btn-sm btn-primary">
+        <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Toka</span>
+      </a>
+    </div>
+    
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Service Requests Section -->
+<section class="section">
+    <div class="container">
+        <div class="section-header text-center">
+            <h1 data-i18n="service_requests_title" class="section-title">Service Requests</h1>
+            <p data-i18n="service_requests_desc" class="section-subtitle">Manage your assigned jobs and track their status.</p>
+        </div>
+        
+        <div class="filter-controls" style="margin-bottom: 30px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-outline btn-sm active" onclick="filterRequests('all')">All</button>
+            <button class="btn btn-outline btn-sm" onclick="filterRequests('pending')">Pending</button>
+            <button class="btn btn-outline btn-sm" onclick="filterRequests('accepted')">Accepted</button>
+            <button class="btn btn-outline btn-sm" onclick="filterRequests('completed')">Completed</button>
+        </div>
+
+        <div id="requests-container" class="grid-container" style="grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));">
+            <!-- Requests will be loaded here -->
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                <i class="fas fa-spinner fa-spin fa-3x" style="color: var(--primary-color);"></i>
+                <p style="margin-top: 15px;">Loading requests...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <h3><i class="fas fa-tools"></i> FUNDI TZ</h3>
+        <p data-i18n="footer_desc">Connecting you with trusted local professionals for all your home service needs.</p>
+      </div>
+      <div class="footer-links">
+        <h4 data-i18n="quick_links">Quick Links</h4>
+        <ul>
+          <li><a href="index.html" data-i18n="home">Home</a></li>
+          <li><a href="technicians.html" data-i18n="find_technician">Find a Technician</a></li>
+          <li><a href="register.html" data-i18n="become_technician">Become a Professional</a></li>
+          <li><a href="login.html" data-i18n="login">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4 data-i18n="legal">Legal</h4>
+        <ul>
+          <li><a href="privacy_policy.html" data-i18n="privacy_policy">Privacy Policy</a></li>
+          <li><a href="terms_of_service.html" data-i18n="terms_of_service">Terms of Service</a></li>
+          <li><a href="licensing.html" data-i18n="licensing">Licensing</a></li>
+        </ul>
+      </div>
+      <div class="footer-social">
+        <h4 data-i18n="follow_us">Follow Us</h4>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 FundiTZ. All rights reserved.</p>
+      <p class="signature">Enock Made this site!</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script>
+    const BASE_URL = 'http://localhost/FundiTZ/';
+    let allRequests = [];
+
+    // Check authentication
+    const user = JSON.parse(sessionStorage.getItem('user'));
+    if (!user || user.role !== 'technician') {
+        window.location.href = 'login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadRequests();
+        
+        // Mobile menu toggle
+        const mobileToggle = document.querySelector('.mobile-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        
+        mobileToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = mobileToggle.querySelector('i');
+            if (navLinks.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+        
+        // Logout handler
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            sessionStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+    });
+
+    function loadRequests() {
+        const container = document.getElementById('requests-container');
+        
+        fetch(`${BASE_URL}api/service_requests.php?technician_id=${user.id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    allRequests = data.requests;
+                    renderRequests(allRequests);
+                } else {
+                    container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; background: #f8f9fa; border-radius: 12px;">
+                        <i class="fas fa-inbox fa-3x" style="color: #cbd5e1; margin-bottom: 15px;"></i>
+                        <p class="text-muted">${data.message || 'No requests found.'}</p>
+                    </div>`;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                container.innerHTML = `<div class="alert alert-danger">Error loading requests. Please try again later.</div>`;
+            });
+    }
+
+    function renderRequests(requests) {
+        const container = document.getElementById('requests-container');
+        
+        if (requests.length === 0) {
+            container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; background: #f8f9fa; border-radius: 12px;">
+                <i class="fas fa-inbox fa-3x" style="color: #cbd5e1; margin-bottom: 15px;"></i>
+                <p class="text-muted">No requests found matching your filter.</p>
+            </div>`;
+            return;
+        }
+
+        container.innerHTML = requests.map(req => {
+            const date = new Date(req.created_at).toLocaleDateString();
+            
+            let statusBadge = '';
+            switch(req.status) {
+                case 'pending': statusBadge = '<span class="status-badge status-pending">Pending</span>'; break;
+                case 'accepted': statusBadge = '<span class="status-badge status-accepted">Accepted</span>'; break;
+                case 'completed': statusBadge = '<span class="status-badge status-completed">Completed</span>'; break;
+                case 'cancelled': statusBadge = '<span class="status-badge status-cancelled">Cancelled</span>'; break;
+                default: statusBadge = `<span class="status-badge" style="background: #95a5a6;">${req.status}</span>`;
+            }
+
+            let actions = '';
+            if (req.status === 'pending') {
+                actions = `
+                    <button class="action-btn btn-accept" onclick="updateStatus(${req.id}, 'accepted')">
+                        <i class="fas fa-check"></i> Accept
+                    </button>
+                    <button class="action-btn btn-cancel" onclick="updateStatus(${req.id}, 'cancelled')">
+                        <i class="fas fa-times"></i> Decline
+                    </button>
+                `;
+            } else if (req.status === 'accepted') {
+                actions = `
+                    <button class="action-btn btn-complete" onclick="updateStatus(${req.id}, 'completed')">
+                        <i class="fas fa-check-double"></i> Complete
+                    </button>
+                `;
+            }
+
+            return `
+                <div class="request-card fade-in-up">
+                    <div class="request-header">
+                        <div>
+                            <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">#${req.id} - ${req.service_category}</h3>
+                            <small class="text-muted"><i class="far fa-calendar-alt"></i> ${date}</small>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <div class="request-body">
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-user"></i> Customer:</span>
+                            <span class="info-value">${req.customer_name || 'N/A'}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-align-left"></i> Description:</span>
+                            <span class="info-value">${req.description}</span>
+                        </div>
+                        ${req.status === 'accepted' ? `
+                        <div class="info-row" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color);">
+                            <span class="info-label"><i class="fas fa-phone"></i> Contact:</span>
+                            <span class="info-value"><a href="tel:${req.customer_phone}">${req.customer_phone || 'N/A'}</a></span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="request-footer">
+                        ${actions}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function filterRequests(status) {
+        // Update active button
+        document.querySelectorAll('.filter-controls button').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.innerText.toLowerCase() === status || (status === 'all' && btn.innerText === 'All')) {
+                btn.classList.add('active');
+            }
+        });
+
+        if (status === 'all') {
+            renderRequests(allRequests);
+        } else {
+            const filtered = allRequests.filter(req => req.status === status);
+            renderRequests(filtered);
+        }
+    }
+
+    function updateStatus(requestId, newStatus) {
+        if (!confirm(`Are you sure you want to mark this request as ${newStatus}?`)) return;
+
+        // Show loading state
+        const container = document.getElementById('requests-container');
+        const originalContent = container.innerHTML;
+        
+        fetch(`${BASE_URL}api/service_requests.php`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                action: 'update_status',
+                request_id: requestId,
+                status: newStatus,
+                technician_id: user.id
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Reload requests
+                loadRequests();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        });
+    }
+</script>
+</body>
+</html>

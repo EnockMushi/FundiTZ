@@ -1,0 +1,416 @@
+<!-- Enock Made this site! -->
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find Technician | FUNDI TZ</title>
+  
+  <!-- Google Fonts: Inter for professional typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons for UI elements -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Main Stylesheet with professional design system -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  
+  <style>
+    /* Page specific styles */
+    .hero-search {
+      background: linear-gradient(135deg, var(--primary-color) 0%, #1e293b 100%);
+      padding: 80px 0;
+      color: white;
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .search-container {
+      background: #fff;
+      padding: 10px;
+      border-radius: 50px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      max-width: 600px;
+      margin: 30px auto 0;
+      display: flex;
+      align-items: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .search-container:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+
+    .search-input {
+      border: none;
+      padding: 15px 25px;
+      flex-grow: 1;
+      border-radius: 50px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-btn {
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .tech-card {
+      background: #fff;
+      border-radius: var(--border-radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .tech-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .tech-header {
+      height: 120px;
+      background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+      position: relative;
+    }
+
+    .tech-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: #fff;
+      position: absolute;
+      bottom: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tech-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .tech-avatar i {
+        font-size: 3rem;
+        color: var(--text-light);
+    }
+
+    .tech-body {
+      padding: 60px 20px 30px;
+      text-align: center;
+      flex-grow: 1;
+    }
+
+    .tech-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    .tech-profession {
+        color: var(--accent-color);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+        display: inline-block;
+        background: rgba(59, 130, 246, 0.1);
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .tech-meta {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .tech-meta i {
+        color: var(--text-muted);
+        margin-right: 5px;
+    }
+
+    .tech-actions {
+        padding: 20px;
+        border-top: 1px solid var(--border-color);
+        background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a href="index.html" class="logo">
+      <i class="fas fa-tools"></i> <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="index.html" data-i18n="home">Home</a>
+      <a href="technicians.html" class="active" data-i18n="find_technician">Find Technicians</a>
+      
+      <!-- Language Toggle -->
+      <button id="lang-toggle-btn" class="btn btn-sm btn-outline" style="color: var(--primary-color); border-color: var(--border-color);">
+        <i class="fas fa-globe"></i> English
+      </button>
+
+      <!-- Auth Links (Dynamic) -->
+      <div id="auth-buttons" style="display: flex; gap: 15px; align-items: center;">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+    
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Search Section -->
+<section class="hero-search fade-in-up">
+    <div class="container">
+        <h1 data-i18n="find_expert_title" style="font-size: 2.5rem; margin-bottom: 15px;">Find Your Expert</h1>
+        <p data-i18n="find_expert_subtitle" style="opacity: 0.8; font-size: 1.1rem; max-width: 600px; margin: 0 auto;">Connect with verified technicians for all your home repair and maintenance needs.</p>
+        
+        <form action="technicians.html" method="get" class="search-container">
+            <input name="q" class="search-input" data-i18n="search_placeholder" placeholder="Search for plumbers, electricians, carpenters...">
+            <button type="submit" class="search-btn">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- Technicians Grid -->
+<section class="section">
+  <div class="container">
+    <div id="loading-spinner" style="text-align: center; padding: 40px; display: none;">
+        <i class="fas fa-spinner fa-spin fa-3x" style="color: var(--primary-color);"></i>
+        <p style="margin-top: 15px;">Searching for the best...</p>
+    </div>
+
+    <div id="tech-grid" class="tech-grid">
+      <!-- Technicians will be loaded here -->
+    </div>
+    
+    <div id="no-results" style="text-align: center; padding: 60px; display: none;" class="fade-in-up">
+        <div style="font-size: 4rem; color: #cbd5e1; margin-bottom: 20px;"><i class="fas fa-search"></i></div>
+        <h3 style="color: var(--text-muted);" data-i18n="no_results_title">No technicians found</h3>
+        <p style="color: var(--text-light);" data-i18n="no_results_desc">Try adjusting your search terms or browse all categories.</p>
+        <a href="technicians.html" class="btn btn-outline" style="margin-top: 20px;" data-i18n="view_all_techs">View All Technicians</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        
+        <div class="social-links" style="margin-top: 20px;">
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="#" style="margin-right: 15px; color: white;"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="#" style="color: white;"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+          <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+          <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+      <p style="font-size: 0.8rem; margin-top: 10px; opacity: 0.7;">Enock Made this site!</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+    // Enock Made this site!
+    document.addEventListener('DOMContentLoaded', () => {
+        // Load technicians
+        fetchTechnicians();
+        
+        // Listen for language changes to re-render dynamic content
+        document.addEventListener('languageChanged', (e) => {
+            // Re-fetch to update text
+            fetchTechnicians();
+        });
+
+        // Update Auth Links based on login status
+        const authButtons = document.getElementById('auth-buttons');
+        const user = JSON.parse(localStorage.getItem('user'));
+        
+        if (user) {
+            let dashboardLink = 'dashboard.html';
+            if (user.role === 'technician') dashboardLink = 'technician_dashboard.html';
+            if (user.role === 'admin') dashboardLink = 'admin/index.html';
+            
+            authButtons.innerHTML = `
+                <a href="${dashboardLink}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-user-circle"></i> ${user.name}
+                </a>
+            `;
+        } else {
+            // We use data-i18n for these, but since we are injecting HTML, we need to manually set the text
+            // based on current language or let the lang.js handle it if we add data-i18n attributes.
+            // However, lang.js runs on load. If we inject later, we need to trigger translation.
+            // Better: Use the translations object directly here.
+            
+            const t = translations[currentLang];
+            
+            authButtons.innerHTML = `
+                <a href="login.html" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i> ${t.login}
+                </a>
+                <a href="register.html" class="btn btn-sm btn-primary">
+                    <i class="fas fa-user-plus"></i> ${t.register}
+                </a>
+            `;
+        }
+    });
+
+    function fetchTechnicians() {
+        const grid = document.getElementById('tech-grid');
+        const spinner = document.getElementById('loading-spinner');
+        const noResults = document.getElementById('no-results');
+        const urlParams = new URLSearchParams(window.location.search);
+        const query = urlParams.get('q') || '';
+        
+        // Get current translations
+        const t = translations[currentLang];
+
+        // Populate search input if query exists
+        if(query) {
+            document.querySelector('input[name="q"]').value = query;
+        }
+
+        spinner.style.display = 'block';
+        grid.innerHTML = '';
+        noResults.style.display = 'none';
+
+        fetch(`api/technicians.php?action=list&q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                spinner.style.display = 'none';
+                
+                if (data.success && data.technicians.length > 0) {
+                    data.technicians.forEach((tech, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'tech-card fade-in-up';
+                        card.style.animationDelay = `${index * 0.1}s`;
+                        
+                        // Default avatars if none provided
+                        const avatar = tech.avatar || null;
+                        
+                        card.innerHTML = `
+                            <div class="tech-header">
+                                <div class="tech-avatar">
+                                    ${avatar ? `<img src="${avatar}" alt="${tech.name}">` : '<i class="fas fa-user"></i>'}
+                                </div>
+                            </div>
+                            <div class="tech-body">
+                                <div class="tech-profession">${tech.profession}</div>
+                                <h3 class="tech-name">${tech.name}</h3>
+                                
+                                <div class="tech-meta">
+                                    <span><i class="fas fa-map-marker-alt"></i> ${tech.location}</span>
+                                    <span><i class="fas fa-star" style="color: #f59e0b;"></i> ${tech.rating || 'New'}</span>
+                                </div>
+                                
+                                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 0;">
+                                    ${tech.experience} ${t.years_experience}
+                                </p>
+                            </div>
+                            <div class="tech-actions">
+                                <a href="request_service.html?tech_id=${tech.id}" class="btn btn-primary" style="width: 100%; display: block; text-align: center;">
+                                    ${t.request_service_btn}
+                                </a>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                } else {
+                    noResults.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                spinner.style.display = 'none';
+                noResults.querySelector('p').textContent = t.failed_load;
+                noResults.style.display = 'block';
+            });
+    }
+</script>
+</body>
+</html>

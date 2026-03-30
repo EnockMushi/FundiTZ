@@ -1,0 +1,451 @@
+<!-- Enock Made this site! -->
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | FUNDI TZ</title>
+  
+  <!-- Google Fonts: Inter for professional typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons for UI elements -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Main Stylesheet with professional design system -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  
+  <style>
+    /* Dashboard specific styles */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    .requests-card {
+        background: #fff;
+        padding: 30px;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-md);
+        overflow: hidden; /* For table border radius */
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table th {
+        background: #f8f9fa;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-color);
+        border-bottom: 2px solid #eee;
+    }
+
+    .table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .status-accepted { background: #cce5ff; color: #004085; }
+
+    /* Modal Styles */
+    .modal {
+        display: none; 
+        position: fixed; 
+        z-index: 1000; 
+        left: 0;
+        top: 0;
+        width: 100%; 
+        height: 100%; 
+        overflow: auto; 
+        background-color: rgba(0,0,0,0.5); 
+        backdrop-filter: blur(5px);
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background-color: #fff;
+        margin: auto;
+        padding: 0;
+        border-radius: var(--border-radius-lg);
+        width: 90%;
+        max-width: 600px;
+        box-shadow: var(--shadow-xl);
+        animation: slideDown 0.3s ease-out;
+    }
+
+    .modal-header {
+        padding: 20px 30px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-body {
+        padding: 30px;
+    }
+
+    .modal-footer {
+        padding: 20px 30px;
+        border-top: 1px solid #eee;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .close {
+        color: #aaa;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+    .close:hover {
+        color: var(--text-color);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar: Standardized across all pages -->
+<nav class="navbar">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <i class="fas fa-tools"></i>
+      <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <div class="nav-links">
+      <!-- Search Form -->
+      <form action="technicians.html" method="get" class="search-form" style="display:flex; gap:10px;">
+        <input name="q" data-i18n="search_placeholder" placeholder="tafuta fundi..." style="margin-bottom:0; width:200px;">
+        <button type="submit" class="btn btn-secondary" style="padding: 10px 20px;">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+
+      <!-- Language Toggle -->
+      <button id="lang-toggle-btn" class="btn btn-outline btn-sm">English</button>
+
+      <!-- Auth Links (User is logged in on this page) -->
+      <div class="auth-links" style="display: flex; gap: 15px; align-items: center;">
+        <a href="request_service.html" class="btn btn-primary btn-sm" style="color: white; box-shadow: none;">
+             <i class="fas fa-plus"></i> <span data-i18n="new_request">New Request</span>
+        </a>
+        <a href="#" id="logout-btn" class="logout">
+          <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Toka</span>
+        </a>
+      </div>
+    </div>
+    
+    <!-- Mobile Menu Toggle -->
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Dashboard Section -->
+<section class="container fade-in-up" style="padding: 80px 20px;">
+    
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div>
+            <h1 class="section-title" style="margin-bottom: 10px;" data-i18n="my_dashboard">My Dashboard</h1>
+            <p class="text-muted"><span data-i18n="welcome_back">Welcome back</span>, <span id="user-name" style="font-weight: 700; color: var(--accent-color);">User</span>!</p>
+        </div>
+        <a href="request_service.html" class="btn btn-primary">
+            <i class="fas fa-plus"></i> <span data-i18n="new_request">New Request</span>
+        </a>
+    </div>
+    
+    <!-- Requests List Card -->
+    <div class="requests-card">
+        <h3 style="margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px;" data-i18n="my_service_requests">My Service Requests</h3>
+        
+        <!-- Loading Spinner -->
+        <div id="loading-spinner" style="text-align: center; padding: 40px;">
+            <i class="fas fa-spinner fa-spin fa-3x" style="color: var(--primary-color);"></i>
+        </div>
+        
+        <!-- Error Message -->
+        <div id="error-message" style="display: none; color: #c62828; background: #ffebee; padding: 15px; border-radius: 4px; margin-bottom: 20px;"></div>
+        
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table" id="requests-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th data-i18n="service">Service</th>
+                        <th data-i18n="technician">Technician</th>
+                        <th data-i18n="date">Date</th>
+                        <th data-i18n="status">Status</th>
+                        <th data-i18n="action">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="requests-list">
+                    <!-- JS will populate rows here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- No Data Message -->
+        <div id="no-data" style="display: none; text-align: center; padding: 40px; color: var(--text-light);">
+            <i class="fas fa-folder-open" style="font-size: 3rem; margin-bottom: 20px; color: #ddd;"></i>
+            <p data-i18n="no_data_requests">You haven't made any service requests yet.</p>
+            <a href="request_service.html" class="btn btn-outline btn-sm" style="margin-top: 15px;"><span data-i18n="new_request">New Request</span></a>
+        </div>
+    </div>
+</section>
+
+<!-- Request Details Modal -->
+<div id="requestModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title" data-i18n="service_requests_title">Service Request</h3>
+      <span class="close">&times;</span>
+    </div>
+    <div class="modal-body" id="modal-body">
+        <!-- Details loaded here -->
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-outline btn-sm close-modal" data-i18n="btn_cancel">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer style="background: var(--primary-color); color: white; padding: 60px 0 20px; margin-top: 80px;">
+  <div class="container">
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
+      <div>
+        <h3 style="margin-bottom: 20px; color: white;">FUNDI TZ</h3>
+        <p data-i18n="footer_about" style="color: #94a3b8;">FUNDI TZ is a platform connecting customers with the best technicians in Tanzania.</p>
+      </div>
+      <div>
+        <h4 style="margin-bottom: 20px; color: white;" data-i18n="footer_links">Quick Links</h4>
+        <ul style="list-style: none; padding: 0;">
+          <li style="margin-bottom: 10px;"><a href="index.html" style="color: #94a3b8; text-decoration: none;" data-i18n="home">Home</a></li>
+          <li style="margin-bottom: 10px;"><a href="technicians.html" style="color: #94a3b8; text-decoration: none;" data-i18n="find_technician">Find Technician</a></li>
+          <li style="margin-bottom: 10px;"><a href="register.html" style="color: #94a3b8; text-decoration: none;" data-i18n="register">Register</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="margin-bottom: 20px; color: white;" data-i18n="footer_legal">Legal</h4>
+        <ul style="list-style: none; padding: 0;">
+            <li style="margin-bottom: 10px;"><a href="privacy_policy.html" style="color: #94a3b8; text-decoration: none;" data-i18n="privacy_policy">Privacy Policy</a></li>
+            <li style="margin-bottom: 10px;"><a href="terms_of_service.html" style="color: #94a3b8; text-decoration: none;" data-i18n="terms_service">Terms of Service</a></li>
+            <li style="margin-bottom: 10px;"><a href="licensing.html" style="color: #94a3b8; text-decoration: none;" data-i18n="licensing">Licensing</a></li>
+        </ul>
+      </div>
+    </div>
+    <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; text-align: center; color: #94a3b8;">
+      <p>&copy; 2025 FUNDI TZ. <span data-i18n="rights_reserved">All rights reserved.</span> | Enock Made this site!</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Language Script -->
+<script src="assets/js/lang.js"></script>
+
+<script>
+    // Check authentication
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+        window.location.href = 'login.html';
+    }
+    
+    const user = JSON.parse(userStr);
+    
+    // Set user name
+    document.getElementById('user-name').textContent = user.name;
+    
+    // Logout functionality
+    document.getElementById('logout-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    });
+
+    // Mobile menu toggle
+    const mobileToggle = document.querySelector('.mobile-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    
+    mobileToggle.addEventListener('click', () => {
+        navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+        if (navLinks.style.display === 'flex') {
+            navLinks.style.flexDirection = 'column';
+            navLinks.style.position = 'absolute';
+            navLinks.style.top = '70px';
+            navLinks.style.left = '0';
+            navLinks.style.width = '100%';
+            navLinks.style.background = 'white';
+            navLinks.style.padding = '20px';
+            navLinks.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+        }
+    });
+
+    // Load Requests
+    function loadRequests() {
+        const spinner = document.getElementById('loading-spinner');
+        const list = document.getElementById('requests-list');
+        const noData = document.getElementById('no-data');
+        const errorMsg = document.getElementById('error-message');
+        const table = document.getElementById('requests-table');
+        
+        spinner.style.display = 'block';
+        table.style.display = 'none';
+        list.innerHTML = '';
+        noData.style.display = 'none';
+        
+        // Fetch requests for the logged-in user
+        fetch(`api/service_requests.php?action=get_my_requests&user_id=${user.id}`)
+        .then(res => res.json())
+        .then(data => {
+            spinner.style.display = 'none';
+            
+            if (data.success && data.requests && data.requests.length > 0) {
+                table.style.display = 'table';
+                data.requests.forEach(req => {
+                    const row = document.createElement('tr');
+                    
+                    // Determine badge class/color
+                    let badgeClass = 'status-pending';
+                    let statusText = req.status;
+                    
+                    if (req.status === 'completed') badgeClass = 'status-completed';
+                    if (req.status === 'cancelled') badgeClass = 'status-cancelled';
+                    if (req.status === 'accepted') badgeClass = 'status-accepted';
+                    
+                    row.innerHTML = `
+                        <td><strong>${req.category}</strong><br><small class="text-muted">${req.location}</small></td>
+                        <td>${req.technician_name || '<span class="text-muted">Pending</span>'}</td>
+                        <td>${new Date(req.created_at).toLocaleDateString()}</td>
+                        <td><span class="status-badge ${badgeClass}">${statusText}</span></td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="viewRequest(${req.id})" style="padding: 5px 10px; font-size: 0.8rem;">View</button>
+                        </td>
+                    `;
+                    list.appendChild(row);
+                });
+            } else {
+                noData.style.display = 'block';
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            spinner.style.display = 'none';
+            errorMsg.textContent = translations[currentLang].error_loading || 'Error loading data.';
+            errorMsg.style.display = 'block';
+        });
+    }
+
+    // Modal Logic
+    const modal = document.getElementById("requestModal");
+    const closeBtn = document.querySelector(".close");
+    const closeModalBtn = document.querySelector(".close-modal");
+
+    function closeModal() {
+        modal.style.display = "none";
+    }
+
+    closeBtn.onclick = closeModal;
+    closeModalBtn.onclick = closeModal;
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+
+    // View Request Details (global function for onclick)
+    window.viewRequest = function(id) {
+        // In a real app, we might fetch details again or find in existing list
+        // For now, we'll fetch specific request details if API supported it, 
+        // or just re-fetch all (simplified here)
+        
+        // Let's assume we can pass data or fetch. For simplicity, we'll show a placeholder or basic info.
+        // A robust solution would store the requests array in a variable.
+        
+        modal.style.display = "flex";
+        document.getElementById('modal-body').innerHTML = '<div style="text-align:center"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+        
+        // Re-fetch list to find the item (not efficient but safe)
+         fetch(`api/service_requests.php?action=get_my_requests&user_id=${user.id}`)
+        .then(res => res.json())
+        .then(data => {
+             const req = data.requests.find(r => r.id == id);
+             if(req) {
+                 let statusColor = '#f39c12';
+                 if (req.status === 'completed') statusColor = '#2ecc71';
+                 if (req.status === 'cancelled') statusColor = '#e74c3c';
+                 if (req.status === 'accepted') statusColor = '#3498db';
+
+                 document.getElementById('modal-body').innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Service</h4>
+                        <p style="font-size: 1.1rem; font-weight: 600;">${req.category}</p>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Description</h4>
+                        <p>${req.description}</p>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Location</h4>
+                        <p><i class="fas fa-map-marker-alt" style="color: var(--primary-color);"></i> ${req.location}</p>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Status</h4>
+                        <span class="badge" style="background-color: ${statusColor}; color: white; padding: 5px 15px;">${req.status}</span>
+                    </div>
+                    ${req.technician_name ? `
+                    <div style="margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <h4 style="color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Assigned Technician</h4>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 40px; height: 40px; background: #ddd; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <p style="margin: 0; font-weight: 600;">${req.technician_name}</p>
+                                <p style="margin: 0; font-size: 0.8rem; color: var(--text-light);">Professional</p>
+                            </div>
+                        </div>
+                    </div>` : ''}
+                 `;
+             }
+        });
+    };
+
+    // Initialize
+    loadRequests();
+</script>
+
+</body>
+</html>

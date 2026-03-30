@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload Documents | FUNDI TZ</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  
+  <style>
+    #lang-toggle-btn {
+      background: transparent;
+      border: 1px solid var(--primary-color);
+      color: var(--primary-color);
+      padding: 5px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    #lang-toggle-btn:hover {
+      background: var(--primary-color);
+      color: white;
+    }
+    .auth-links { display: flex; gap: 10px; align-items: center; }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <i class="fas fa-tools"></i>
+      <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <div class="nav-links">
+      <form action="technicians.html" method="get" class="search-form" style="display:flex; gap:10px;">
+        <input name="q" data-i18n="search_placeholder" placeholder="tafuta fundi..." style="margin-bottom:0; width:200px;">
+        <button type="submit" class="btn btn-secondary" style="padding: 10px 20px;">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+
+      <button id="lang-toggle-btn">English</button>
+
+      <div class="auth-links">
+        <a href="technician_dashboard.html">
+          <i class="fas fa-tachometer-alt"></i> <span data-i18n="dashboard">Dashibodi</span>
+        </a>
+        <a href="#" id="logout-btn" class="logout">
+          <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Toka</span>
+        </a>
+      </div>
+    </div>
+    
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Upload Section -->
+<section class="container fade-in-up" style="padding: 80px 20px; max-width: 800px;">
+    
+    <div class="text-center" style="margin-bottom: 40px;">
+        <h2 data-i18n="upload_id_title">Upload Verification Document</h2>
+        <p data-i18n="upload_instructions">Please upload a clear copy of your National ID, Driving License, or Voter ID to verify your account.</p>
+    </div>
+    
+    <div class="card" style="padding: 40px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); background: #fff;">
+        
+        <div id="upload-message" style="display: none; padding: 15px; border-radius: 4px; margin-bottom: 20px; text-align: center;"></div>
+        
+        <form id="upload-form" enctype="multipart/form-data">
+            <div class="form-group" style="text-align: center; margin-bottom: 30px;">
+                <label for="id_doc" class="btn btn-outline" style="cursor: pointer; display: block; width: 100%; padding: 40px 20px; border: 2px dashed var(--primary-color); border-radius: 8px; transition: all 0.3s;">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; margin-bottom: 15px; display: block; color: var(--primary-color);"></i>
+                    <span data-i18n="upload_select_file">Click to Select File</span>
+                </label>
+                <input id="id_doc" name="id_doc" type="file" required style="display: none;" accept=".jpg,.jpeg,.png,.pdf">
+                <div id="file-name" style="margin-top: 15px; font-weight: 600; color: var(--text-color);"></div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                <i class="fas fa-upload"></i> <span data-i18n="upload_doc_btn">Upload Document</span>
+            </button>
+        </form>
+        
+        <div class="text-center" style="margin-top: 20px;">
+            <a href="technician_dashboard.html" style="color: var(--text-color); text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        
+        <div class="social-links" style="margin-top: 20px;">
+          <a href="#" style="margin-right: 15px;"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="#" style="margin-right: 15px;"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="#" style="margin-right: 15px;"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="#"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+          <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+          <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+      <p style="font-size: 0.8rem; color: #757575; margin-top: 5px;">Enock Made this site!</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check auth
+        fetch('api/auth.php?action=check_session')
+        .then(res => res.json())
+        .then(data => {
+            if (!data.logged_in || data.user.role !== 'technician') {
+                window.location.href = 'login.html';
+            }
+        });
+        
+        // Logout handler
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                fetch('api/auth.php?action=logout', { method: 'POST' })
+                .then(() => {
+                    localStorage.removeItem('user');
+                    window.location.href = 'login.html';
+                });
+            });
+        }
+        
+        // File selection display
+        document.getElementById('id_doc').addEventListener('change', function() {
+            const fileName = this.files[0] ? this.files[0].name : 'No file selected';
+            document.getElementById('file-name').textContent = fileName;
+        });
+        
+        // Upload form handler
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const msgDiv = document.getElementById('upload-message');
+            
+            // Show loading state
+            msgDiv.style.display = 'block';
+            msgDiv.style.backgroundColor = '#e3f2fd';
+            msgDiv.style.color = '#0d47a1';
+            msgDiv.textContent = 'Uploading...';
+            
+            fetch('api/upload.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    msgDiv.style.backgroundColor = '#e8f5e9';
+                    msgDiv.style.color = '#2e7d32';
+                    msgDiv.textContent = 'Document uploaded successfully! Redirecting...';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'technician_dashboard.html';
+                    }, 2000);
+                } else {
+                    msgDiv.style.backgroundColor = '#ffebee';
+                    msgDiv.style.color = '#c62828';
+                    msgDiv.textContent = result.message || 'Upload failed.';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                msgDiv.style.backgroundColor = '#ffebee';
+                msgDiv.style.color = '#c62828';
+                msgDiv.textContent = 'An error occurred during upload.';
+            });
+        });
+    });
+</script>
+</body>
+</html>
+<!-- Enock Made this site! -->
