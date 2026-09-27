@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="tech_dashboard_title">Technician Dashboard | FUNDI TZ</title>
+  <meta name="description" content="Your FUNDI TZ technician dashboard - manage your profile, upload documents, and view service requests.">
+  <meta name="keywords" content="fundi, technician, dashboard, profile, Tanzania">
+  <meta name="author" content="FUNDI TZ">
+  <meta property="og:title" content="Technician Dashboard | FUNDI TZ">
+  <meta property="og:description" content="Manage your technician profile and requests on FUNDI TZ.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/technician_dashboard.html">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <!-- Google Fonts: Inter for professional typography -->
+  
+  
+  
+  
+  <!-- FontAwesome Icons for UI elements -->
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  
+  <!-- Main Stylesheet with professional design system -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  
+  <style>
+    /* Dashboard specific styles */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    .status-card {
+      background: var(--bg-surface);
+      padding: 30px;
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 40px;
+      border-left: 5px solid var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 25px 20px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat-card .stat-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .stat-card .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      line-height: 1.2;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-top: 5px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .quick-action-card {
+      background: var(--bg-surface);
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .quick-action-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-color);
+    }
+
+    .quick-action-card i {
+      font-size: 1.8rem;
+      color: var(--primary-color);
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.05);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .switch input:checked + .slider { background: #10b981; }
+    .switch input:checked + .slider:before { content: ''; position: absolute; height: 22px; width: 22px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; transform: translateX(24px); }
+    .switch .slider:before { content: ''; position: absolute; height: 22px; width: 22px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+
+
+    .quick-action-card .qa-content {
+      flex: 1;
+    }
+
+    .quick-action-card .qa-content h4 {
+      margin: 0 0 3px 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .quick-action-card .qa-content p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .tech-card {
+      background: var(--bg-surface);
+      padding: 40px 30px;
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      transition: var(--transition);
+      border: 1px solid rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+    }
+
+    .tech-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .tech-card i {
+      font-size: 3.5rem;
+      color: var(--primary-color);
+      margin-bottom: 25px;
+      background: rgba(15, 23, 42, 0.05);
+      padding: 20px;
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tech-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
+
+    .tech-card p {
+      color: var(--text-light);
+      margin-bottom: 25px;
+      flex-grow: 1;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar: Standardized across all pages -->
+<nav class="navbar">
+  <div class="container">
+    <a class="logo" href="index.html">
+      <i class="fas fa-tools"></i>
+      <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <div class="nav-links">
+      <!-- Search Form -->
+      <form action="technicians.html" method="get" class="search-form" style="display:flex; gap:10px;">
+        <input name="q" data-i18n="search_placeholder" placeholder="tafuta fundi..." style="margin-bottom:0; width:200px;">
+        <button type="submit" class="btn btn-secondary" style="padding: 10px 20px;">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+
+      <!-- Language Toggle -->
+      <button id="lang-toggle-btn" class="btn btn-sm btn-secondary">English</button>
+
+      <!-- Auth Buttons (populated by updateAuthUI) -->
+      <div id="auth-buttons" class="d-flex items-center gap-lg"></div>
+    </div>
+    
+    <!-- Mobile Menu Toggle -->
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Dashboard Section -->
+<section class="container fade-in-up" style="padding: 80px 20px;">
+    
+    <!-- Welcome Header -->
+    <div class="dashboard-header">
+        <div>
+            <h1 class="section-title" style="margin-bottom: 10px;"><span data-i18n="welcome">Welcome</span>, <span id="user-name" style="color: var(--accent-color);">User</span>!</h1>
+            <p class="text-muted" data-i18n="manage_profile_desc">Manage your profile and view your status.</p>
+        </div>
+        <div id="date-display" class="badge" style="background: var(--bg-body); color: var(--text-color); font-size: 1rem; padding: 10px 20px;"></div>
+    </div>
+    
+    <!-- Stats Cards Row -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-briefcase"></i></div>
+            <div class="stat-number" id="stat-total">0</div>
+            <div class="stat-label" data-i18n="stat_total_jobs">Total Jobs</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-number" id="stat-completed">0</div>
+            <div class="stat-label" data-i18n="stat_completed_jobs">Jobs Completed</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-number" id="stat-pending">0</div>
+            <div class="stat-label" data-i18n="stat_pending_jobs">Pending Jobs</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-number" id="stat-rating">0.0</div>
+            <div class="stat-label" data-i18n="average_rating">Average Rating</div>
+        </div>
+    </div>
+
+    <!-- Status Card: Shows verification status -->
+    <div class="status-card">
+        <div style="flex-grow: 1;">
+            <h3 style="margin-bottom: 10px;" data-i18n="profile_status">Profile Status</h3>
+            <p style="margin: 0; color: var(--text-light);" id="status-desc" data-i18n="checking_status">Checking status...</p>
+        </div>
+        <span id="status-badge" class="badge" style="font-size: 1rem; padding: 10px 20px; background-color: #f39c12;" data-i18n="loading">
+            Loading...
+        </span>
+    </div>
+    
+    <!-- Availability Toggle (Bolt-like) -->
+    <div id="availability-card" style="display:none;background:var(--bg-surface);border-radius:var(--border-radius-lg);padding:16px 24px;box-shadow:var(--shadow-sm);margin-bottom:30px;border-left:5px solid #10b981;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3 style="margin-bottom:4px;"><i class="fas fa-toggle-on" style="color:#10b981;"></i> <span data-i18n="availability">Availability</span></h3>
+          <p style="color:var(--text-light);font-size:0.9rem;margin:0;" data-i18n="toggle_availability_desc">Toggle to receive instant job assignments</p>
+        </div>
+        <label class="switch" style="position:relative;width:52px;height:28px;display:inline-block;">
+          <input type="checkbox" id="availability-toggle" style="opacity:0;width:0;height:0;">
+          <span class="slider" style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#ccc;border-radius:28px;transition:0.3s;"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <h2 class="section-title" style="margin-bottom:20px;" data-i18n="quick_actions">Quick Actions</h2>
+    <div class="quick-actions">
+        <a href="technician_profile.html" class="quick-action-card">
+            <i class="fas fa-user"></i>
+            <div class="qa-content">
+                <h4 data-i18n="view_public_profile">View Public Profile</h4>
+                <p data-i18n="edit_profile_desc">Update your category, location, and bio.</p>
+            </div>
+        </a>
+        <a href="technician_profile.html" class="quick-action-card">
+            <i class="fas fa-user-edit"></i>
+            <div class="qa-content">
+                <h4 data-i18n="edit_profile">Edit Profile</h4>
+                <p data-i18n="edit_profile_desc">Update your category, location, and bio.</p>
+            </div>
+        </a>
+        <a href="messages.html" class="quick-action-card">
+            <i class="fas fa-comment-dots"></i>
+            <div class="qa-content">
+                <h4 data-i18n="my_messages">My Messages</h4>
+                <p data-i18n="unread_messages">Unread Messages</p>
+            </div>
+        </a>
+        <a href="technician_upload.html" class="quick-action-card">
+            <i class="fas fa-upload"></i>
+            <div class="qa-content">
+                <h4 data-i18n="upload_documents">Upload Documents</h4>
+                <p data-i18n="upload_id_desc">Verify your identity to get approved.</p>
+            </div>
+        </a>
+        <a href="payment_history.html" class="quick-action-card">
+            <i class="fas fa-credit-card" style="color:#6366f1;"></i>
+            <div class="qa-content">
+                <h4 data-i18n="payments">Payments</h4>
+                <p data-i18n="view_payment_history">View M-Pesa transactions</p>
+            </div>
+        </a>
+    </div>
+
+    <!-- Action Grid -->
+    <div class="tech-grid">
+        
+        <!-- Upload ID Card -->
+        <div class="tech-card">
+            <i class="fas fa-id-card"></i>
+            <h3 data-i18n="upload_id_title">Upload ID</h3>
+            <p data-i18n="upload_id_desc">Verify your identity to get approved.</p>
+            <a href="technician_upload.html" class="btn btn-outline" style="width: 100%;"><span data-i18n="upload_doc_btn">Upload Document</span></a>
+        </div>
+        
+        <!-- Edit Profile Card -->
+        <div class="tech-card">
+            <i class="fas fa-user-edit"></i>
+            <h3 data-i18n="edit_profile_title">Edit Profile</h3>
+            <p data-i18n="edit_profile_desc">Update your category, location, and bio.</p>
+            <a href="technician_profile.html" class="btn btn-outline" style="width: 100%;"><span data-i18n="edit_profile_btn">Edit Profile</span></a>
+        </div>
+        
+        <!-- Service Requests Card -->
+        <div class="tech-card">
+            <i class="fas fa-clipboard-list"></i>
+            <h3 data-i18n="service_requests_title">Service Requests</h3>
+            <p data-i18n="service_requests_desc">View jobs requested by customers.</p>
+            <a href="technician_requests.html" class="btn btn-outline" style="width: 100%;"><span data-i18n="view_requests_btn">View Requests</span></a>
+        </div>
+        
+    </div>
+
+    <!-- Customer Reviews Section -->
+    <div id="my-reviews-section" style="margin-top:60px;display:none;">
+        <h2 class="section-title" style="margin-bottom:20px;"><i class="fas fa-star" style="color:#f39c12;"></i> <span data-i18n="reviews">Customer Reviews</span></h2>
+        <div id="my-reviews-summary" style="margin-bottom:20px;display:flex;align-items:center;gap:15px;flex-wrap:wrap;"></div>
+        <div id="my-reviews-list" style="background:var(--bg-surface);border-radius:var(--border-radius-lg);box-shadow:var(--shadow-sm);padding:20px;">
+            <p style="text-align:center;color:var(--text-light);padding:30px;"><i class="fas fa-spinner fa-spin"></i> <span data-i18n="loading">Loading...</span></p>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        <div class="social-links d-flex gap-sm" style="margin-top: 20px;">
+          <a href="https://facebook.com/funditz"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="https://twitter.com/funditz"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="https://instagram.com/funditz"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="https://linkedin.com/company/funditz"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+          <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+          <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+    </div>
+  </div>
+</footer>
+
+<!-- Language Script -->
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+
+<script>
+    // Check if user is logged in
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+        window.location.href = 'login.html';
+    }
+    
+    const user = JSON.parse(userStr);
+    
+    // Set user name
+    document.getElementById('user-name').textContent = user.name;
+    
+    // Set current date
+    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('date-display').textContent = new Date().toLocaleDateString(currentLang === 'sw' ? 'sw-TZ' : 'en-US', dateOptions);
+
+    // Ensure auth UI is initialized
+    if (typeof updateAuthUI === 'function') updateAuthUI();
+
+    // Fetch technician status
+    async function checkStatus() {
+        try {
+            const response = await fetch(`api/technicians.php?action=get&id=${user.id}`);
+            const data = await response.json();
+            
+            if (data.success && data.technician) {
+                const status = data.technician.status; // approved, pending, rejected, incomplete
+                const badge = document.getElementById('status-badge');
+                const desc = document.getElementById('status-desc');
+                
+                // Update badge color and text based on status
+                if (status === 'approved' || status === 'verified') {
+                    badge.style.backgroundColor = '#2ecc71'; // Green
+                    badge.textContent = translations[currentLang].status_verified || 'Verified';
+                    desc.textContent = translations[currentLang].status_verified_desc || 'Your account is active and visible.';
+                } else if (status === 'pending') {
+                    badge.style.backgroundColor = '#f39c12'; // Orange
+                    badge.textContent = translations[currentLang].status_pending || 'Pending';
+                    desc.textContent = translations[currentLang].status_pending_desc || 'Your account is under review.';
+                } else if (status === 'rejected') {
+                    badge.style.backgroundColor = '#e74c3c'; // Red
+                    badge.textContent = translations[currentLang].status_rejected || 'Rejected';
+                    desc.textContent = translations[currentLang].status_rejected_desc || 'Your profile was rejected. Please update your documents.';
+                } else {
+                    badge.style.backgroundColor = '#95a5a6'; // Gray
+                    badge.textContent = translations[currentLang].status_incomplete || 'Incomplete';
+                    desc.textContent = translations[currentLang].status_incomplete_desc || 'Please complete your profile.';
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching status:', error);
+            document.getElementById('status-badge').textContent = translations[currentLang].error_occurred || 'Error';
+        }
+    }
+
+    // Call status check
+    checkStatus();
+
+    // Load tech stats from requests
+    async function loadTechStats() {
+        try {
+            const response = await fetch('api/technicians.php?action=get&id=' + user.id);
+            const data = await response.json();
+            if (data.success && data.technician) {
+                const tech = data.technician;
+                document.getElementById('stat-total').textContent = tech.jobs_completed || 0;
+                document.getElementById('stat-rating').textContent = tech.rating || '0.0';
+            }
+        } catch (e) {
+            console.error('Error loading tech stats:', e);
+        }
+
+        // Also fetch requests for pending/completed counts
+        try {
+            const res = await fetch('api/technicians.php?action=requests&technician_id=' + user.id);
+            const d = await res.json();
+            if (d.success && Array.isArray(d.requests)) {
+                window.techRequests = d.requests;
+                const total = d.requests.length;
+                const completed = d.requests.filter(r => r.status === 'completed' || r.status === 'done').length;
+                const pending = d.requests.filter(r => r.status === 'pending' || r.status === 'open' || r.status === 'assigned').length;
+                document.getElementById('stat-total').textContent = total;
+                document.getElementById('stat-completed').textContent = completed;
+                document.getElementById('stat-pending').textContent = pending;
+            }
+        } catch (e) {
+            console.error('Error loading requests for stats:', e);
+        }
+
+        // Fallback: use any existing review data for rating
+        const ratingEl = document.getElementById('stat-rating');
+        const summaryEl = document.getElementById('my-reviews-summary');
+        if (summaryEl && summaryEl.textContent.includes('.')) {
+            const match = summaryEl.textContent.match(/\d+\.?\d*/);
+            if (match) ratingEl.textContent = match[0];
+        }
+    }
+
+    loadTechStats();
+
+    // Update stat rating when reviews are loaded
+    document.addEventListener('languageChanged', () => {
+        loadTechStats();
+    });
+
+    // Load technician reviews
+    async function loadMyReviews() {
+        try {
+            const response = await fetch('api/reviews.php?action=my_reviews');
+            const data = await response.json();
+            const section = document.getElementById('my-reviews-section');
+            const list = document.getElementById('my-reviews-list');
+            const summary = document.getElementById('my-reviews-summary');
+            const t = translations[currentLang];
+
+            if (data.success) {
+                section.style.display = 'block';
+
+                // Summary
+                const avg = data.average_rating || 0;
+                const fullStars = Math.round(avg);
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHtml += `<i class="fas fa-star${i <= fullStars ? '' : '-o'}" style="color:#f39c12;font-size:1.2rem;"></i>`;
+                }
+                summary.innerHTML = `
+                    <div style="font-size:1.1rem;font-weight:600;">${starsHtml} <span style="margin-left:8px;">${avg}</span></div>
+                    <div style="color:var(--text-light);">${t.total_reviews}: ${data.total_reviews}</div>
+                `;
+
+                // Reviews list
+                if (data.reviews.length === 0) {
+                    list.innerHTML = `<p style="text-align:center;color:var(--text-light);padding:30px;">${t.no_reviews}</p>`;
+                } else {
+                    let html = '';
+                    data.reviews.forEach(r => {
+                        let s = '';
+                        for (let i = 1; i <= 5; i++) {
+                            s += `<i class="fas fa-star${i <= r.rating ? '' : '-o'}" style="color:#f39c12;font-size:0.9rem;"></i>`;
+                        }
+                        html += `
+                            <div class="review-item" style="padding:15px 0;border-bottom:1px solid var(--border-color);">
+                                <div style="margin-bottom:5px;">${s}</div>
+                                <div style="font-weight:600;">${r.customer_name} <span style="font-weight:400;color:var(--text-light);font-size:0.85rem;">${new Date(r.created_at).toLocaleDateString()}</span></div>
+                                ${r.comment ? `<div style="color:var(--text-secondary);margin-top:5px;">${r.comment}</div>` : ''}
+                            </div>
+                        `;
+                    });
+                    list.innerHTML = html;
+                }
+            }
+        } catch (error) {
+            console.error('Error loading reviews:', error);
+        }
+    }
+
+    loadMyReviews();
+
+    // Availability toggle (Bolt-like dispatch)
+    let trackingInterval = null;
+
+    document.getElementById('availability-toggle')?.addEventListener('change', async function() {
+        const available = this.checked ? 1 : 0;
+        let lat = null, lng = null;
+
+        if (available && navigator.geolocation) {
+            try {
+                const pos = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000 }));
+                lat = pos.coords.latitude;
+                lng = pos.coords.longitude;
+                startLocationTracking();
+            } catch(e) {}
+        } else {
+            stopLocationTracking();
+        }
+
+        fetch('api/dispatch.php', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ action: 'toggle_availability', available, latitude: lat, longitude: lng })
+        }).then(r => r.json()).then(data => {
+            if (data.success) showToast(data.message);
+        });
+    });
+
+    function startLocationTracking() {
+        if (!navigator.geolocation || trackingInterval) return;
+        trackingInterval = setInterval(() => {
+            navigator.geolocation.getCurrentPosition(pos => {
+                fetch('api/tracking.php', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        action: 'update_location',
+                        latitude: pos.coords.latitude,
+                        longitude: pos.coords.longitude,
+                        heading: pos.coords.heading || 0,
+                        speed: pos.coords.speed || 0,
+                        accuracy: pos.coords.accuracy || 0
+                    })
+                });
+            }, () => {}, { enableHighAccuracy: true });
+        }, 15000);
+    }
+
+    function stopLocationTracking() {
+        if (trackingInterval) { clearInterval(trackingInterval); trackingInterval = null; }
+        fetch('api/tracking.php', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ action: 'stop_tracking' })
+        });
+    }
+
+    // Listen for language change to update status text dynamically
+    document.addEventListener('languageChanged', () => {
+        checkStatus();
+        loadMyReviews();
+    });
+</script>
+
+</body>
+</html>
+

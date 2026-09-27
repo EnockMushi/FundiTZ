@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register | FUNDI TZ</title>
+  <meta name="description" content="Create an account on FUNDI TZ to find verified technicians or register as a professional service provider in Tanzania.">
+  <meta name="keywords" content="fundi, technician, Tanzania, register, sign up, professional">
+  <meta name="author" content="FUNDI TZ">
+  <meta property="og:title" content="Register | FUNDI TZ">
+  <meta property="og:description" content="Create an account on FUNDI TZ and connect with verified technicians in Tanzania.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/register.html">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <!-- Google Fonts -->
+  
+  
+  
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a href="index.html" class="logo">
+      <i class="fas fa-tools"></i> <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="index.html" data-i18n="home">Home</a>
+      <a href="technicians.html" data-i18n="find_technician">Find Technicians</a>
+      
+      <button id="lang-toggle-btn" class="btn btn-sm btn-secondary">
+        <i class="fas fa-globe"></i> English
+      </button>
+
+      <div id="auth-buttons" class="d-flex items-center gap-lg">
+        <a href="login.html" class="btn btn-sm btn-secondary">
+          <i class="fas fa-sign-in-alt"></i> <span data-i18n="login">Login</span>
+        </a>
+        <a href="register.html" class="btn btn-sm btn-primary">
+          <i class="fas fa-user-plus"></i> <span data-i18n="register">Register</span>
+        </a>
+      </div>
+    </div>
+    
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Register Section -->
+<section class="section d-flex items-center" style="min-height: 80vh;">
+    <div class="container">
+        <div class="auth-container fade-in-up" style="max-width: 600px;">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-user-plus"></i> <span data-i18n="register">Jisajili</span>
+            </h2>
+            
+            <div id="error-msg" style="display:none; background: #fef2f2; color: var(--danger-color); padding: 15px; border-radius: var(--border-radius); margin-bottom: 20px; text-align: center;"></div>
+            <div id="success-msg" style="display:none; background: #f0fdf4; color: var(--success-color); padding: 15px; border-radius: var(--border-radius); margin-bottom: 20px; text-align: center;"></div>
+            
+            <form id="register-form">
+                
+                <div class="form-group">
+                    <label for="name" data-i18n="name_placeholder">Full Name</label>
+                    <div style="position: relative;">
+                         <i class="fas fa-user input-icon"></i>
+                         <input id="name" name="name" required data-i18n="name_placeholder" placeholder="John Doe" class="input-with-icon">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" data-i18n="email_placeholder">Email Address</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input id="email" name="email" type="email" required data-i18n="enter_email" placeholder="john@example.com" class="input-with-icon">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone" data-i18n="phone_placeholder">Phone Number</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-phone input-icon"></i>
+                        <input id="phone" name="phone" data-i18n="phone_placeholder" placeholder="+255..." class="input-with-icon">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role" name="role">
+                        <option value="customer" data-i18n="role_customer">Customer (Looking for service)</option>
+                        <option value="technician" data-i18n="role_technician">Technician (Offering service)</option>
+                    </select>
+                </div>
+
+                <!-- Technician Fields (Hidden by default) -->
+                <div id="tech-fields" style="display: none; background: var(--bg-surface-alt); padding: 20px; border-radius: var(--border-radius); margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="profession" data-i18n="profession_placeholder">Profession</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-briefcase input-icon"></i>
+                            <input id="profession" name="profession" data-i18n="profession_placeholder" placeholder="Electrician, Plumber..." class="input-with-icon">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="location" data-i18n="location_placeholder">Location</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-map-marker-alt input-icon"></i>
+                            <input id="location" name="location" data-i18n="location_placeholder" placeholder="Dar es Salaam" class="input-with-icon">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" data-i18n="password_placeholder">Password</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input id="password" name="password" type="password" required data-i18n="create_password" placeholder="Create a strong password" class="input-with-icon">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm_password" data-i18n="confirm_password">Confirm Password</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input id="confirm_password" name="confirm_password" type="password" required placeholder="Confirm your password" class="input-with-icon">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-full mt-2">
+                    <span data-i18n="register_button">Register</span>
+                </button>
+            </form>
+            
+            <div class="text-center mt-4" style="font-size: 0.95rem;">
+                <p><span data-i18n="has_account">Already have an account?</span> <a href="login.html" class="text-accent" style="font-weight: 600;"><span data-i18n="login">Login</span></a></p>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        
+        <div class="social-links" style="margin-top: 20px;">
+          <a href="https://facebook.com/funditz" style="margin-right: 15px; color: white;"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="https://twitter.com/funditz" style="margin-right: 15px; color: white;"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="https://instagram.com/funditz" style="margin-right: 15px; color: white;"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="https://linkedin.com/company/funditz" style="color: white;"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+          <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+          <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+    // Event listener for DOMContentLoaded to initialize the page
+    document.addEventListener('DOMContentLoaded', () => {
+        // Update authentication UI based on user state
+        updateAuthUI();
+        
+        // Listen for language changes to update dynamic content
+        document.addEventListener('languageChanged', () => {
+            updateAuthUI();
+        });
+    });
+
+    // Event listener for role selection change
+    document.getElementById('role').addEventListener('change', function() {
+        // Get technician fields container
+        const techFields = document.getElementById('tech-fields');
+        // Check if selected role is technician
+        if (this.value === 'technician') {
+            // Show technician fields with animation
+            techFields.style.display = 'block';
+            techFields.classList.add('fade-in-up');
+        } else {
+            // Hide technician fields
+            techFields.style.display = 'none';
+            techFields.classList.remove('fade-in-up');
+        }
+    });
+
+    // Event listener for register form submission
+    document.getElementById('register-form').addEventListener('submit', function(e) {
+        // Prevent default form submission
+        e.preventDefault();
+        
+        // Create FormData object from form
+        const formData = new FormData(this);
+        // Convert FormData to object
+        const data = Object.fromEntries(formData.entries());
+        
+        const t2 = translations[currentLang];
+        if (data.password !== data.confirm_password) {
+            document.getElementById('error-msg').textContent = t2.passwords_do_not_match || 'Passwords do not match.';
+            document.getElementById('error-msg').style.display = 'block';
+            document.getElementById('success-msg').style.display = 'none';
+            return;
+        }
+        delete data.confirm_password;
+        
+        const btn = this.querySelector('button[type="submit"]');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (t2.processing || 'Processing...');
+        btn.disabled = true;
+        
+        // Send register request to API
+        fetch('api/auth.php?action=register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json()) // Parse JSON response
+        .then(result => {
+            // Check if registration was successful
+            if (result.success) {
+                document.getElementById('success-msg').textContent = t2.registration_success || 'Registration successful! Redirecting to login...';
+                document.getElementById('success-msg').style.display = 'block';
+                document.getElementById('error-msg').style.display = 'none';
+                
+                // Redirect to login page after delay
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+            } else {
+                // Show error message
+                document.getElementById('error-msg').textContent = result.message;
+                document.getElementById('error-msg').style.display = 'block';
+                document.getElementById('success-msg').style.display = 'none';
+                // Reset button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            // Log error
+            console.error('Error:', error);
+            document.getElementById('error-msg').textContent = t2.error_occurred_try_again || 'An error occurred. Please try again.';
+            document.getElementById('error-msg').style.display = 'block';
+            // Reset button
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    });
+</script>
+</body>
+</html>

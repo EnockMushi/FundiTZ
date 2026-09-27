@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="messages">Messages | FUNDI TZ</title>
+  <meta name="description" content="View and manage your messages on FUNDI TZ - communicate with technicians and customers securely.">
+  <meta name="keywords" content="fundi, technician, messages, chat, Tanzania">
+  <meta name="author" content="FUNDI TZ">
+  <meta property="og:title" content="Messages | FUNDI TZ">
+  <meta property="og:description" content="Manage your FUNDI TZ messages and communications.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/messages.html">
+  <meta name="twitter:card" content="summary_large_image">
+
+  
+  
+  
+
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+
+  <style>
+    .messages-page {
+      display: flex;
+      gap: 0;
+      background: var(--bg-surface);
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      min-height: 500px;
+      max-height: 75vh;
+    }
+    .conversations-sidebar {
+      width: 320px;
+      min-width: 250px;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .conversations-sidebar h3 {
+      padding: 20px;
+      margin: 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 1.1rem;
+    }
+    .conversation-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .conversation-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .conversation-item:hover,
+    .conversation-item.active {
+      background: var(--bg-surface-alt);
+    }
+    .conversation-item .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .conversation-item .conv-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .conversation-item .conv-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .conversation-item .conv-preview {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .conversation-item .conv-time {
+      font-size: 0.7rem;
+      color: var(--text-light);
+      flex-shrink: 0;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+    .conversation-item .unread-badge {
+      background: var(--primary-color);
+      color: #fff;
+      border-radius: 50%;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      min-width: 20px;
+      text-align: center;
+    }
+    .chat-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+    .chat-header .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg-bubble {
+      max-width: 75%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .msg-bubble.sent {
+      align-self: flex-end;
+      background: var(--primary-color);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-bubble.received {
+      align-self: flex-start;
+      background: var(--bg-surface-alt);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-bubble .msg-time {
+      font-size: 0.65rem;
+      margin-top: 6px;
+      opacity: 0.7;
+    }
+    .chat-input-area {
+      display: flex;
+      gap: 10px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+    }
+    .chat-input-area input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+      padding: 40px;
+      text-align: center;
+    }
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+    @media (max-width: 768px) {
+      .messages-page {
+        flex-direction: column;
+        max-height: none;
+      }
+      .conversations-sidebar {
+        width: 100%;
+        min-width: unset;
+        max-height: 200px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-content">
+      <a class="logo" href="index.html">
+        <i class="fas fa-tools"></i>
+        <span data-i18n="site_name">FUNDI TZ</span>
+      </a>
+
+      <div class="nav-links">
+        <form action="technicians.html" method="get" class="search-form d-flex gap-sm">
+          <input name="q" data-i18n="search_placeholder" placeholder="tafuta fundi..." style="margin-bottom:0; width:200px;">
+          <button type="submit" class="btn btn-secondary btn-sm">
+            <i class="fas fa-search"></i>
+          </button>
+        </form>
+
+        <button id="lang-toggle-btn" class="btn btn-sm btn-secondary">English</button>
+
+        <div id="auth-buttons" class="d-flex items-center gap-lg">
+        </div>
+      </div>
+
+      <div class="mobile-toggle">
+        <i class="fas fa-bars"></i>
+      </div>
+    </div>
+  </nav>
+
+  <section style="max-width: var(--container-width); margin: 0 auto; padding: 80px 24px;">
+    <h1 class="section-title" style="margin-bottom: 30px;" data-i18n="messages">Messages</h1>
+
+    <div class="messages-page">
+      <div class="conversations-sidebar">
+        <h3 data-i18n="messages">Messages</h3>
+        <div class="conversation-list" id="conversation-list">
+          <div class="empty-state" style="padding:30px;" id="conv-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span data-i18n="loading">Loading...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-panel">
+        <div class="empty-state" id="chat-empty">
+          <i class="fas fa-comments"></i>
+          <p data-i18n="no_conversations">No conversations.</p>
+        </div>
+
+        <div id="chat-active" style="display:none;flex-direction:column;height:100%;">
+          <div class="chat-header" id="chat-header">
+            <div class="avatar" id="chat-avatar">?</div>
+            <span id="chat-partner-name">---</span>
+          </div>
+
+          <div class="chat-messages" id="chat-messages">
+          </div>
+
+          <div class="chat-input-area">
+            <input type="text" id="message-input" data-i18n="type_message" placeholder="Type a message..." autocomplete="off">
+            <button class="btn btn-primary" id="send-btn">
+              <i class="fas fa-paper-plane"></i> <span data-i18n="send">Send</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3 data-i18n="site_name">FUNDI TZ</h3>
+          <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+          <div class="social-links d-flex gap-sm" style="margin-top: 20px;">
+            <a href="https://facebook.com/funditz"><i class="fab fa-facebook fa-lg"></i></a>
+            <a href="https://twitter.com/funditz"><i class="fab fa-twitter fa-lg"></i></a>
+            <a href="https://instagram.com/funditz"><i class="fab fa-instagram fa-lg"></i></a>
+            <a href="https://linkedin.com/company/funditz"><i class="fab fa-linkedin fa-lg"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h3 data-i18n="footer_links">Quick Links</h3>
+          <ul>
+            <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+            <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+            <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+            <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3 data-i18n="footer_legal">Legal</h3>
+          <ul>
+            <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+            <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+            <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3 data-i18n="footer_contact">Contact Us</h3>
+          <ul>
+            <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+            <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+            <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/lang.js"></script>
+  <script src="assets/js/scripts.js"></script>
+  <script>
+    const userStr = localStorage.getItem('user');
+    if (!userStr) { window.location.href = 'login.html'; }
+    const user = JSON.parse(userStr);
+
+    let currentPartnerId = null;
+    let currentPartnerName = '';
+    let pollInterval = null;
+
+    function getT() {
+      return typeof translations !== 'undefined' ? (translations[currentLang] || translations.sw) : {};
+    }
+
+    function initMessages() {
+      loadConversations();
+
+      const params = new URLSearchParams(window.location.search);
+      const withId = params.get('with');
+      if (withId) {
+        setTimeout(() => openConversation(parseInt(withId)), 500);
+      }
+
+      document.getElementById('send-btn').addEventListener('click', sendMessage);
+      document.getElementById('message-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
+      });
+    }
+
+    function loadConversations() {
+      const list = document.getElementById('conversation-list');
+      const t = getT();
+
+      fetch('api/messages.php?action=list')
+        .then(r => r.json())
+        .then(data => {
+          if (data.success && data.conversations.length > 0) {
+            let html = '';
+            data.conversations.forEach(conv => {
+              const other = conv.user;
+              const last = conv.last_message;
+              const initial = (other.name || '?').charAt(0).toUpperCase();
+              const time = last ? getTimeAgo(last.created_at) : '';
+              const preview = last ? (last.message || '') : '';
+              const isActive = currentPartnerId == other.id ? 'active' : '';
+              html += `
+                <div class="conversation-item ${isActive}" data-user-id="${other.id}" onclick="openConversation(${other.id})">
+                  <div class="avatar">${initial}</div>
+                  <div class="conv-info">
+                    <div class="conv-name">
+                      ${other.name}
+                      ${conv.unread_count > 0 ? `<span class="unread-badge">${conv.unread_count}</span>` : ''}
+                    </div>
+                    <div class="conv-preview">${preview}</div>
+                  </div>
+                  <div class="conv-time">${time}</div>
+                </div>
+              `;
+            });
+            list.innerHTML = html;
+          } else {
+            list.innerHTML = `<div class="empty-state" style="padding:30px;"><i class="fas fa-inbox"></i><p>${t.no_conversations || 'No conversations.'}</p></div>`;
+          }
+        })
+        .catch(() => {
+          list.innerHTML = `<div class="empty-state" style="padding:30px;"><i class="fas fa-exclamation-triangle"></i><p>${t.error_loading || 'Error loading.'}</p></div>`;
+        });
+    }
+
+    function openConversation(otherUserId) {
+      currentPartnerId = otherUserId;
+
+      document.getElementById('chat-empty').style.display = 'none';
+      document.getElementById('chat-active').style.display = 'flex';
+
+      document.querySelectorAll('.conversation-item').forEach(el => el.classList.remove('active'));
+      const item = document.querySelector(`.conversation-item[data-user-id="${otherUserId}"]`);
+      if (item) item.classList.add('active');
+
+      loadThread(otherUserId);
+
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(() => loadThread(otherUserId, true), 10000);
+
+      markConversationRead(otherUserId);
+    }
+
+    function loadThread(otherUserId, silent) {
+      const container = document.getElementById('chat-messages');
+      const t = getT();
+
+      if (!silent) {
+        container.innerHTML = `<div style="text-align:center;padding:20px;"><i class="fas fa-spinner fa-spin"></i> ${t.loading || 'Loading...'}</div>`;
+      }
+
+      fetch(`api/messages.php?action=list&conversation_with=${otherUserId}`)
+        .then(r => r.json())
+        .then(data => {
+          const header = document.getElementById('chat-header');
+          if (data.success && data.messages.length > 0) {
+            const otherMsg = data.messages.find(m => m.sender_id == otherUserId);
+            let otherName = '';
+            if (otherMsg) {
+              fetchUserName(otherUserId).then(name => {
+                otherName = name;
+                updateChatHeader(otherUserId, otherName);
+              });
+            } else {
+              fetchUserName(otherUserId).then(name => updateChatHeader(otherUserId, name));
+            }
+          } else {
+            fetchUserName(otherUserId).then(name => updateChatHeader(otherUserId, name));
+          }
+
+          if (data.success) {
+            renderMessages(data.messages, otherUserId);
+          }
+        })
+        .catch(() => {
+          if (!silent) {
+            container.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-light);">${t.error_loading || 'Error loading messages.'}</div>`;
+          }
+        });
+    }
+
+    function fetchUserName(userId) {
+      return fetch(`api/profile.php?action=get&id=${userId}`)
+        .then(r => r.json())
+        .then(d => d.user ? d.user.name : 'User')
+        .catch(() => 'User');
+    }
+
+    function updateChatHeader(userId, name) {
+      currentPartnerName = name;
+      document.getElementById('chat-partner-name').textContent = name;
+      document.getElementById('chat-avatar').textContent = name.charAt(0).toUpperCase();
+    }
+
+    function renderMessages(messages, otherUserId) {
+      const container = document.getElementById('chat-messages');
+      const t = getT();
+
+      if (messages.length === 0) {
+        container.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-light);">${t.no_messages || 'No messages.'}</div>`;
+        return;
+      }
+
+      let html = '';
+      messages.forEach(m => {
+        const isSent = m.sender_id == user.id;
+        const time = new Date(m.created_at).toLocaleString();
+        html += `
+          <div class="msg-bubble ${isSent ? 'sent' : 'received'}">
+            ${m.message}
+            <div class="msg-time">${time}</div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('message-input');
+      const message = input.value.trim();
+      if (!message || !currentPartnerId) return;
+
+      input.disabled = true;
+      document.getElementById('send-btn').disabled = true;
+
+      fetch('api/messages.php?action=send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ receiver_id: currentPartnerId, message })
+      })
+        .then(r => r.json())
+        .then(data => {
+          input.value = '';
+          input.disabled = false;
+          document.getElementById('send-btn').disabled = false;
+          if (data.success) {
+            loadThread(currentPartnerId);
+            loadConversations();
+            showToast(getT().message_sent || 'Message sent!', 'success');
+          } else {
+            showToast(data.message || getT().action_failed || 'Failed', 'error');
+          }
+        })
+        .catch(() => {
+          input.disabled = false;
+          document.getElementById('send-btn').disabled = false;
+          showToast(getT().network_error || 'Network error', 'error');
+        });
+    }
+
+    function markConversationRead(otherUserId) {
+      fetch('api/messages.php?action=mark_read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sender_id: otherUserId })
+      }).then(() => {
+        loadConversations();
+        fetchUnreadMessageCount();
+      }).catch(() => {});
+    }
+
+    function fetchUnreadMessageCount() {
+      fetch('api/messages.php?action=unread_count')
+        .then(r => r.json())
+        .then(data => {
+          const badge = document.getElementById('msg-count');
+          if (badge) {
+            if (data.count > 0) {
+              badge.textContent = data.count;
+              badge.style.display = 'inline';
+            } else {
+              badge.style.display = 'none';
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    document.addEventListener('DOMContentLoaded', initMessages);
+
+    document.addEventListener('languageChanged', () => {
+      loadConversations();
+      if (currentPartnerId) loadThread(currentPartnerId);
+    });
+  </script>
+</body>
+</html>
+

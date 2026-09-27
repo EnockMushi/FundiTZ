@@ -1,0 +1,7 @@
+{
+    "name": "funditz/funditz",
+    "description": "FundiTZ - Technician Service Marketplace",
+    "require": {
+        "phpmailer/phpmailer": "^6.9"
+    }
+}

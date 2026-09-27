@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="payment_history">Payment History | FUNDI TZ</title>
+  <meta name="description" content="View your M-Pesa payment history on FUNDI TZ.">
+  <meta property="og:title" content="Payment History | FUNDI TZ">
+  <meta property="og:description" content="View your M-Pesa payment history on FUNDI TZ.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/payment_history.html">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <style>
+    .payment-card { background: var(--bg-surface); border-radius: var(--border-radius-lg); padding: 24px; box-shadow: var(--shadow-md); margin-bottom: 20px; }
+    .payment-card:hover { box-shadow: var(--shadow-lg); }
+    .pay-btn { background: var(--primary-color); color: white; border: none; padding: 12px 24px; border-radius: var(--border-radius); cursor: pointer; font-size: 1rem; font-weight: 600; width: 100%; }
+    .pay-btn:hover { opacity: 0.9; }
+    .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a class="logo" href="index.html"><i class="fas fa-tools"></i> <span data-i18n="site_name">FUNDI TZ</span></a>
+    <div class="nav-links">
+      <button id="lang-toggle-btn" class="btn btn-sm btn-secondary">English</button>
+      <div id="auth-buttons" class="d-flex items-center gap-lg"></div>
+    </div>
+    <div class="mobile-toggle"><i class="fas fa-bars"></i></div>
+  </div>
+</nav>
+
+<section style="max-width: var(--container-width); margin: 0 auto; padding: 80px 24px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;flex-wrap:wrap;gap:15px;">
+    <div>
+      <h1 class="section-title" style="margin-bottom:5px;" data-i18n="payment_history">Payment History</h1>
+      <p class="text-muted" data-i18n="payment_history_desc">View all your M-Pesa transactions</p>
+    </div>
+    <a href="dashboard.html" class="btn btn-outline"><i class="fas fa-arrow-left"></i> <span data-i18n="back">Back</span></a>
+  </div>
+
+  <div id="loading-spinner" style="text-align:center;padding:60px;"><i class="fas fa-spinner fa-spin fa-3x" style="color:var(--primary-color);"></i></div>
+  <div id="error-message" style="display:none;color:#c62828;background:#fef2f2;padding:15px;border-radius:8px;margin-bottom:20px;"></div>
+  <div id="no-data" style="display:none;text-align:center;padding:60px;color:var(--text-light);">
+    <i class="fas fa-credit-card" style="font-size:3rem;margin-bottom:20px;color:#ddd;"></i>
+    <p data-i18n="no_payments">No payment history yet.</p>
+  </div>
+  <div id="payments-list"></div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col"><h3 data-i18n="site_name">FUNDI TZ</h3><p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam.</p></div>
+      <div class="footer-col"><h3 data-i18n="footer_links">Quick Links</h3><ul><li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li></ul></div>
+      <div class="footer-col"><h3 data-i18n="footer_legal">Legal</h3><ul><li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> Privacy</a></li></ul></div>
+      <div class="footer-col"><h3 data-i18n="footer_contact">Contact Us</h3><ul><li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p></div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+const userStr = localStorage.getItem('user');
+if (!userStr) window.location.href = 'login.html';
+
+function loadPayments() {
+  const spinner = document.getElementById('loading-spinner');
+  const list = document.getElementById('payments-list');
+  const noData = document.getElementById('no-data');
+  const errorMsg = document.getElementById('error-message');
+
+  spinner.style.display = 'block';
+  list.innerHTML = '';
+  noData.style.display = 'none';
+
+  fetch('api/payments.php?action=history')
+    .then(r => r.json())
+    .then(data => {
+      spinner.style.display = 'none';
+      if (data.success && data.payments && data.payments.length > 0) {
+        data.payments.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'payment-card';
+          const statusClass = 'status-' + p.status;
+          const t = translations[currentLang] || {};
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <strong style="font-size:1.1rem;">TZS ${parseInt(p.amount).toLocaleString()}</strong>
+                <p style="margin:5px 0 0;font-size:0.85rem;color:var(--text-light);">${p.description || ''}</p>
+                <p style="margin:3px 0 0;font-size:0.8rem;color:var(--text-light);">Ref: ${p.reference}</p>
+              </div>
+              <div style="text-align:right;">
+                <span class="payment-status ${statusClass}">${t['status_' + p.status] || p.status}</span>
+                <p style="margin:5px 0 0;font-size:0.8rem;color:var(--text-light);">${new Date(p.created_at).toLocaleDateString()}</p>
+                ${p.mpesa_receipt ? `<p style="margin:3px 0 0;font-size:0.8rem;color:var(--text-light);">Receipt: ${p.mpesa_receipt}</p>` : ''}
+              </div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+      } else {
+        noData.style.display = 'block';
+      }
+    })
+    .catch(err => {
+      spinner.style.display = 'none';
+      errorMsg.textContent = 'Error loading payments.';
+      errorMsg.style.display = 'block';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof updateAuthUI === 'function') updateAuthUI();
+    loadPayments();
+});
+document.addEventListener('languageChanged', loadPayments);
+</script>
+</body>
+</html>
+

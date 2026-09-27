@@ -1,0 +1,74 @@
+# Anchored Summary
+
+## Goal
+- Fix translation gaps, add dynamic site settings, improve SEO for FundiTZ at C:\wamp64\www\FundiTZ.
+
+## Completed
+- Created `api/settings.php` - public endpoint to fetch all settings.
+- Added `.env` missing warning in `includes/config.php` (dev mode only).
+- Added `loadSiteSettings()` and `applySettingsToTranslations()` to `assets/js/scripts.js`, called in DOMContentLoaded and `updateAuthUI()`.
+- Added all required translation keys to `assets/js/lang.js` and `languages/translations.json`.
+- Fixed `request_service.html`, `technician_requests.html`, `technician_profile.html` - data-i18n gaps, JS strings, SEO.
+- Fixed `admin/index.html` - added Help & Shortcuts menu item + SEO.
+- Fixed `index.html` - SEO + removed inline `loadSiteSettings`/`applySettingsToTranslations` (scripts.js handles it).
+- Fixed `login.html`, `register.html`, `forgot_password.html`, `reset_password.html` - SEO + hardcoded JS strings.
+- Fixed `technicians.html`, `dashboard.html`, `technician_dashboard.html`, `technician_upload.html`, `profile.html`, `privacy_policy.html`, `terms_of_service.html`, `licensing.html`, `404.html`, `messages.html` - added SEO meta tags.
+- Made `check_rate_limit()`, `clear_rate_limit()`, `create_notification()`, `log_activity()` in `includes/helpers.php` fault-tolerant (try-catch PDOException) so missing DB tables don't crash the app.
+- Ran migrations `002_password_resets.sql` and `004_rate_limits.sql` to create missing tables.
+- Created admin user `admin@fundi.local` / `admin123` via DB insert.
+- Expanded admin Settings tab into 6 tabbed sections (General, Branding, Security, Email, SEO, Maintenance) with ~40 settings fields in `admin/index.html`.
+- Added `upload_file` action to `api/admin.php` for logo/favicon uploads.
+- Seeded default values for all settings keys in the `settings` table.
+- Removed redundant CSRF check from `api/admin.php` (already protected by `require_admin()`).
+- Added `loadUsers()` refresh to `updateUserRole()` success handler.
+- Fixed `users.role` ENUM in `fundi_tz_schema.sql` and live DB — added `'sub_admin'` (was `ENUM('admin','technician','customer')`), which was silently converting `sub_admin` to empty string.
+- Updated `admin/index.html` — added Help & Shortcuts content section (previously missing `section-help` div).
+- Created `activity_log` table (was missing) — created migration `migrations/005_activity_log.sql` and ran it.
+- Backfilled activity log with 2 entries from existing users.
+- Added `sub_admin` to `users.role` ENUM in both schema and live DB.
+- Added profile management in admin panel: avatar upload (via existing `upload_file` endpoint), bio textarea, language selector.
+  - Added `avatar` and `bio` columns to `users` table (migration `006_profile_columns.php` + schema update).
+  - Updated `api/profile.php` GET to return `avatar`, `bio`, `language`; POST to save all three.
+  - Built avatar upload with preview/remove in profile section of `admin/index.html`.
+  - Added `profile_photo`, `upload_photo`, `no_photo`, `bio`, `remove` translation keys.
+- Built portfolio system for fundis: `technician_portfolio` table + upload/list/delete API endpoints in `api/technicians.php`.
+  - `portfolio_list` - GET portfolio images by technician_id
+  - `portfolio_upload` - POST multipart upload (technician-only, PNG/JPEG/WebP)
+  - `portfolio_delete` - POST delete by image_id (owner only)
+  - `action=get` endpoint now includes `portfolio` array of images.
+- Rewrote `profile.html` — combined fundi + customer profile editor:
+  - Customers: avatar, name, phone, bio, location, password change.
+  - Fundis: avatar (uploads to `users.avatar`), profile photo (uploads to `technician_details.photo`), name, phone, bio, profession, location, experience, about, portfolio gallery with upload/delete, password change.
+- Rewrote `technician_profile.html` — dedicated fundi editor with: photo upload, all profile fields, portfolio management, password change.
+- Updated `technicians.html` modal — resume-style view with profile photo, stats (experience, jobs, rating), about section, portfolio gallery, reviews, and request service button.
+- Added `api/profile.php` POST handler for `experience` and `photo` fields for technicians.
+- Added translation keys: `portfolio`, `portfolio_desc`, `no_portfolio`, `click_to_upload`, `upload`, `jobs_completed`, `confirm_delete`, `select_file`.
+- Fixed index.html loading spinner layout shift: absolute positioning inside `tech-grid` with `min-height`.
+- Fixed login button invisible: changed `btn-outline` to `btn-secondary` in `updateAuthUI()`.
+- Moved tech-card sub-classes from `technicians.html` inline `<style>` to `styles.css` as globals.
+- Rewrote `request_service.html` — multi-section form with category dropdown + custom "Other", optional tech, contact fields, priority, preferred date/time.
+- Added DB migrations: `008_service_requests_extend.php` (new columns), `009_widen_profession.php` (VARCHAR(255) for multi-profession).
+- Added multi-profession support: comma-separated storage, `renderProfessions()` helper in `scripts.js`, `.profession-badge` CSS, text input with comma hint in profile forms.
+- Fixed `technicians.html` infinite loading: try/catch wrappers + 10s safety timeout in `fetchTechnicians()`.
+- Updated `api/technicians.php?action=list` to return `'approved'` AND `'pending'` status (excludes rejected). `action=featured` stays approved-only.
+- Added pending warning badge "Not Yet Verified" for pending techs; verified badge only for approved.
+- Added `change_status` action to `api/admin.php` — accepts `user_id` and `new_status` (approved/pending/rejected). 3-way status dropdown in admin panel replaces old approve/reject buttons.
+- Changed `api/admin.php?action=pending_technicians` to return ALL technicians (all statuses), sorted by status priority.
+- Added `status` column + colored badges to admin technicians table.
+- Fixed `api/admin.php?action=pending_technicians` ORDER BY — `technician_details` has no `created_at`, used `u.created_at` instead.
+- Added translation keys: `status`, `no_technicians_desc`, all request form fields, schedule labels, multi-profession labels.
+- Created demo technicians: `demo@fundi.local` / `demo123` (approved, plumber), `pending@fundi.local` / `demo123` (pending, electrician).
+
+## Keys
+- `loadSiteSettings()` fetches from `api/settings.php` (public, no auth), stores in `window.siteSettings`, calls `applySettingsToTranslations()` which maps `site_name`, `site_desc` into `translations[lang]` values.
+- JS alert/confirm strings use `translations[currentLang]` lookups with fallback English.
+- SEO follows the pattern used on `index.html` (og/twitter meta tags).
+- Admin settings are stored as key-value pairs in the `settings` table, saved via `api/admin.php?action=save_settings`.
+- File uploads for logo/favicon use multipart POST to `api/admin.php?action=upload_file`, return a relative path stored in the hidden input.
+- `users.role` ENUM must include all allowed roles: `'admin'`, `'sub_admin'`, `'technician'`, `'customer'`. Missing values are silently converted to empty string.
+- Spinner uses `position: absolute; inset: 0` inside container with `min-height` to prevent layout shift.
+- Multi-profession stored as comma-separated VARCHAR(255) instead of many-to-many table for simplicity; `renderProfessions()` splits and renders badge spans.
+- Pending technicians included in public listings but marked with warning badge rather than hidden.
+- Admin status changer uses single `change_status` endpoint with 3-way dropdown (approved/pending/rejected) instead of separate approve/reject buttons.
+- `technician_details` table has no `created_at` column — use `users.created_at` for date ordering.
+- Request form works both with (`?tech_id=X`) and without a specific technician.

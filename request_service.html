@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request Service | FUNDI TZ</title>
+  <meta name="description" content="Request a verified technician in Tanzania. Fill in your details to book professional repair and maintenance services near you.">
+  <meta name="keywords" content="fundi, technician, Tanzania, book service, repair, maintenance, electrician, plumber">
+  <meta name="author" content="FUNDI TZ">
+  <meta property="og:title" content="Request Service | FUNDI TZ">
+  <meta property="og:description" content="Fill in your details to book a verified technician in Tanzania.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/request_service.html">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <!-- Google Fonts -->
+  
+  
+  
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <style>
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-row .form-group { margin-bottom: 0; }
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .custom-category-wrap { display: none; }
+    .custom-category-wrap.visible { display: block; }
+    #tech-info { display: none; }
+    #tech-info.visible { display: flex; }
+    #request-form .section-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin: 28px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #request-form .section-label i { color: var(--accent-color); }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a href="index.html" class="logo">
+      <i class="fas fa-tools"></i> <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <div class="nav-links">
+      <form action="technicians.html" method="get" class="search-form d-flex gap-sm">
+        <input name="q" data-i18n="search_placeholder" placeholder="tafuta fundi..." style="margin-bottom:0; width:200px;">
+        <button type="submit" class="btn btn-secondary btn-sm">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+
+      <button id="lang-toggle-btn" class="btn btn-sm btn-secondary">English</button>
+
+      <div id="auth-buttons" class="d-flex items-center gap-lg">
+      </div>
+    </div>
+    
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Request Service Section -->
+<section class="section">
+    <div class="container">
+        <div class="section-header text-center">
+            <h1 data-i18n="request_service_title" class="section-title">Request a Service</h1>
+            <p class="section-subtitle" data-i18n="book_details">Fill in the details below to book your technician.</p>
+        </div>
+        
+        <div class="auth-container fade-in-up" style="max-width: 750px; margin: 0 auto;">
+            
+            <div id="tech-info" style="background: var(--bg-surface-alt); padding: 20px; border-radius: var(--border-radius); margin-bottom: 30px; border-left: 5px solid var(--primary-color); align-items: center; gap: 15px;">
+                <div style="width: 50px; height: 50px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; flex-shrink: 0;">
+                    <i class="fas fa-user-hard-hat"></i>
+                </div>
+                <div>
+                    <h4 style="margin: 0; color: var(--primary-color); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;" data-i18n="requesting_from">Requesting Service From:</h4>
+                    <p style="margin: 5px 0 0; font-size: 1.2rem; font-weight: 700;" id="tech-name">Technician Name</p>
+                </div>
+            </div>
+            
+            <div id="general-info" style="display: none; background: var(--bg-surface-alt); padding: 20px; border-radius: var(--border-radius); margin-bottom: 30px; border-left: 5px solid var(--accent-color); align-items: center; gap: 15px;">
+                <div style="width: 50px; height: 50px; background: var(--accent-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; flex-shrink: 0;">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div>
+                    <h4 style="margin: 0; color: var(--accent-color); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;" data-i18n="general_request">General Service Request</h4>
+                    <p style="margin: 5px 0 0; color: var(--text-secondary);" id="general-msg" data-i18n="requesting_from_general">This request will be assigned to an available technician.</p>
+                </div>
+            </div>
+            
+            <div id="request-message" class="alert" style="display: none;"></div>
+            
+            <form id="request-form">
+                <input type="hidden" id="tech_id" name="tech_id">
+                
+                <!-- Service Details -->
+                <div class="section-label"><i class="fas fa-wrench"></i> <span data-i18n="service_details_label">Service Details</span></div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category-select" data-i18n="select_category">Select Service Category</label>
+                        <select id="category-select" class="form-control" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Carpentry">Carpentry</option>
+                            <option value="Painting">Painting</option>
+                            <option value="Cleaning">Cleaning</option>
+                            <option value="Appliance Repair">Appliance Repair</option>
+                            <option value="HVAC">HVAC</option>
+                            <option value="Gardening">Gardening</option>
+                            <option value="Moving & Transport">Moving & Transport</option>
+                            <option value="other">--- Other (Specify) ---</option>
+                        </select>
+                        <input type="hidden" id="category" name="category" value="">
+                    </div>
+                    <div class="form-group custom-category-wrap" id="custom-category-wrap">
+                        <label for="custom-category" data-i18n="custom_category">Other (Specify)</label>
+                        <input type="text" id="custom-category" class="form-control" data-i18n="category_placeholder" placeholder="Specify your service category...">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" data-i18n="description_placeholder">Description</label>
+                    <textarea id="description" name="description" rows="5" class="form-control" placeholder="Describe the issue in detail..." required></textarea>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="section-label"><i class="fas fa-address-card"></i> <span data-i18n="contact_info_label">Contact Information</span></div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contact_phone" data-i18n="contact_phone">Contact Phone</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-phone input-icon"></i>
+                            <input id="contact_phone" name="contact_phone" type="tel" class="form-control input-with-icon" placeholder="+255 7XX XXX XXX">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="priority" data-i18n="priority">Urgency Level</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-exclamation-triangle input-icon" style="top: 14px; font-size: 0.9rem;"></i>
+                            <select id="priority" name="priority" class="form-control input-with-icon">
+                                <option value="low" data-i18n="priority_low">Low</option>
+                                <option value="medium" selected data-i18n="priority_medium">Medium</option>
+                                <option value="high" data-i18n="priority_high">High</option>
+                                <option value="urgent" data-i18n="priority_urgent">Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div class="section-label"><i class="fas fa-map-marker-alt"></i> <span data-i18n="location_label">Location</span></div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location" data-i18n="location_placeholder">Location</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-map-marker-alt input-icon"></i>
+                            <input id="location" name="location" class="form-control input-with-icon" required placeholder="Dar es Salaam">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="contact_address" data-i18n="contact_address">Full Address</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-home input-icon"></i>
+                            <input id="contact_address" name="contact_address" class="form-control input-with-icon" placeholder="Street, building, landmark...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scheduling -->
+                <div class="section-label"><i class="fas fa-calendar-alt"></i> <span data-i18n="schedule_label">Schedule</span></div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="preferred_date" data-i18n="preferred_date">Preferred Date</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-calendar-day input-icon" style="top: 14px; font-size: 0.9rem;"></i>
+                            <input type="date" id="preferred_date" name="preferred_date" class="form-control input-with-icon">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="preferred_time" data-i18n="preferred_time">Preferred Time</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-clock input-icon"></i>
+                            <select id="preferred_time" name="preferred_time" class="form-control input-with-icon">
+                                <option value="">-- Preferred Time --</option>
+                                <option value="morning" data-i18n="morning">Morning</option>
+                                <option value="afternoon" data-i18n="afternoon">Afternoon</option>
+                                <option value="evening" data-i18n="evening">Evening</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">
+                        <i class="fas fa-paper-plane"></i> <span data-i18n="submit_request">Submit Request</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        <div class="social-links d-flex gap-sm" style="margin-top: 20px;">
+          <a href="https://facebook.com/funditz"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="https://twitter.com/funditz"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="https://instagram.com/funditz"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="https://linkedin.com/company/funditz"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+          <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+          <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        updateAuthUI();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const techId = urlParams.get('tech_id') || urlParams.get('technician_id');
+        const techName = urlParams.get('name');
+        const t = () => translations[currentLang];
+        
+        if (techId && techName) {
+            document.getElementById('tech_id').value = techId;
+            document.getElementById('tech-name').textContent = techName;
+            document.getElementById('tech-info').classList.add('visible');
+
+            const techRes = await fetch(`api/technicians.php?action=get&id=${techId}`);
+            const techData = await techRes.json();
+            if (techData.success && techData.technician) {
+                const catSelect = document.getElementById('category-select');
+                const prof = techData.technician.profession || '';
+                if ([...catSelect.options].some(o => o.value === prof)) {
+                    catSelect.value = prof;
+                } else {
+                    catSelect.value = 'other';
+                    document.getElementById('custom-category').value = prof;
+                    document.getElementById('custom-category-wrap').classList.add('visible');
+                }
+                document.getElementById('category').value = prof;
+            }
+        } else {
+            document.getElementById('general-info').style.display = 'flex';
+        }
+
+        // Category dropdown: show/hide custom category input
+        document.getElementById('category-select').addEventListener('change', function() {
+            const wrap = document.getElementById('custom-category-wrap');
+            if (this.value === 'other') {
+                wrap.classList.add('visible');
+                document.getElementById('custom-category').required = true;
+            } else {
+                wrap.classList.remove('visible');
+                document.getElementById('custom-category').required = false;
+                document.getElementById('category').value = this.value;
+            }
+        });
+
+        document.getElementById('custom-category').addEventListener('input', function() {
+            if (document.getElementById('category-select').value === 'other') {
+                document.getElementById('category').value = this.value;
+            }
+        });
+
+        document.getElementById('request-form').addEventListener('submit', handleRequest);
+    });
+
+    function handleRequest(e) {
+        e.preventDefault();
+
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) {
+            localStorage.setItem('returnUrl', window.location.href);
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const t = translations[currentLang];
+        const btn = e.target.querySelector('button[type="submit"]');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (t.submitting || 'Submitting...');
+        btn.disabled = true;
+
+        const catSelect = document.getElementById('category-select');
+        const catValue = catSelect.value === 'other' ? document.getElementById('custom-category').value.trim() : catSelect.value;
+        if (!catValue) {
+            showMessage(t.select_category || 'Please select a category', 'alert-danger');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            return;
+        }
+        document.getElementById('category').value = catValue;
+
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                data.latitude = pos.coords.latitude;
+                data.longitude = pos.coords.longitude;
+                submitRequest(data);
+            }, () => submitRequest(data), { timeout: 5000 });
+        } else {
+            submitRequest(data);
+        }
+    }
+
+    function submitRequest(data) {
+        const t = translations[currentLang];
+        const btn = document.querySelector('#request-form button[type="submit"]');
+        const originalText = btn.innerHTML;
+
+        fetch('api/service_requests.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(res => {
+            if (res.success) {
+                const requestId = res.request_id;
+                showMessage(t.request_submitted || 'Request submitted! Assigning technician...', 'alert-success');
+
+                if (data.latitude && data.longitude) {
+                    const category = data.category || '';
+                    fetch('api/dispatch.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            action: 'auto_assign',
+                            request_id: requestId,
+                            latitude: parseFloat(data.latitude),
+                            longitude: parseFloat(data.longitude),
+                            category: category
+                        })
+                    })
+                    .then(r => r.json())
+                    .then(dd => {
+                        if (dd.success) {
+                            showMessage((t.tech_assigned || 'Technician assigned!') + ' (' + (t.distance || 'Distance') + ': ' + dd.distance + ' km)', 'alert-success');
+                        }
+                        setTimeout(() => { window.location.href = 'tracking.html?request_id=' + requestId; }, 2000);
+                    })
+                    .catch(() => {
+                        setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+                    });
+                } else {
+                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+                }
+            } else {
+                showMessage(res.message || (t.submission_failed || 'Submission failed'), 'alert-danger');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showMessage(t.error_occurred_try_again || 'An error occurred. Please try again.', 'alert-danger');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    function showMessage(text, type) {
+        const msgDiv = document.getElementById('request-message');
+        msgDiv.style.display = 'block';
+        msgDiv.className = 'alert ' + type;
+        msgDiv.textContent = text;
+    }
+</script>
+</body>
+</html>
+

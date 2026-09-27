@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="tracking_title">Live Tracking | FUNDI TZ</title>
+  <meta name="description" content="Track your technician in real-time on FUNDI TZ.">
+  <meta property="og:title" content="Live Tracking | FUNDI TZ">
+  <meta property="og:description" content="Track your technician in real-time on FUNDI TZ.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/tracking.html">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <style>
+    .tracking-container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .status-card { background: var(--bg-surface); border-radius: var(--border-radius-lg); padding: 30px; text-align: center; box-shadow: var(--shadow-lg); margin-bottom: 20px; }
+    .eta-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), #1e40af); display: flex; align-items: center; justify-content: center; margin: 20px auto; flex-direction: column; color: white; }
+    .eta-circle .minutes { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .eta-circle .label { font-size: 0.8rem; opacity: 0.9; }
+    .step { display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--border-color); }
+    .step.active .step-icon { background: var(--primary-color); color: white; }
+    .step.completed .step-icon { background: #10b981; color: white; }
+    .step-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-surface-alt); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+    .tech-avatar { width: 64px; height: 64px; border-radius: 50%; background: #ddd; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 1.5rem; color: #999; overflow: hidden; }
+    .tech-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .map-placeholder { background: #e8f4f8; border-radius: var(--border-radius-lg); height: 250px; display: flex; align-items: center; justify-content: center; color: var(--text-light); margin-bottom: 20px; position: relative; overflow: hidden; }
+    .map-placeholder i { font-size: 3rem; opacity: 0.5; }
+    .pulse-dot { width: 16px; height: 16px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; display: inline-block; margin-right: 8px; vertical-align: middle; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); } 70% { box-shadow: 0 0 0 12px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a class="logo" href="index.html"><i class="fas fa-tools"></i> <span data-i18n="site_name">FUNDI TZ</span></a>
+    <div class="nav-links">
+      <button id="lang-toggle-btn" class="btn btn-sm btn-secondary">English</button>
+      <div id="auth-buttons" class="d-flex items-center gap-lg"></div>
+    </div>
+    <div class="mobile-toggle"><i class="fas fa-bars"></i></div>
+  </div>
+</nav>
+
+<section class="tracking-container" style="padding-top:100px;">
+  <div id="loading-spinner" style="text-align:center;padding:60px;"><i class="fas fa-spinner fa-spin fa-3x" style="color:var(--primary-color);"></i></div>
+  <div id="error-message" style="display:none;color:#c62828;background:#fef2f2;padding:15px;border-radius:8px;"></div>
+  <div id="tracking-content" style="display:none;">
+    <div id="request-info" style="margin-bottom:20px;">
+      <a href="dashboard.html" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> <span data-i18n="back">Back</span></a>
+    </div>
+
+    <div class="status-card" id="tech-card">
+      <div class="tech-avatar" id="tech-avatar"><i class="fas fa-user"></i></div>
+      <h2 id="tech-name" style="margin-bottom:5px;">Technician Name</h2>
+      <p class="text-muted" id="tech-status" style="margin-bottom:15px;"><span class="pulse-dot"></span> <span data-i18n="on_the_way">On the way</span></p>
+      <div class="eta-circle">
+        <div class="minutes" id="eta-minutes">--</div>
+        <div class="label" data-i18n="minutes">min</div>
+      </div>
+      <p id="distance-text" style="color:var(--text-light);font-size:0.9rem;">Calculating distance...</p>
+    </div>
+
+    <div class="map-placeholder" id="map-container">
+      <i class="fas fa-map-marked-alt"></i>
+      <div style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(255,255,255,0.9);padding:8px 12px;border-radius:8px;font-size:0.8rem;display:none;" id="coords-display"></div>
+    </div>
+
+    <div style="background:var(--bg-surface);border-radius:var(--border-radius-lg);padding:20px;box-shadow:var(--shadow-md);">
+      <h3 style="margin-bottom:15px;" data-i18n="service_progress">Service Progress</h3>
+      <div id="progress-steps">
+        <div class="step active" data-step="accepted"><div class="step-icon"><i class="fas fa-check"></i></div><div><strong data-i18n="accepted">Accepted</strong><p style="font-size:0.85rem;color:var(--text-light);" data-i18n="tech_accepted">Technician accepted your request</p></div></div>
+        <div class="step" data-step="in_transit"><div class="step-icon"><i class="fas fa-road"></i></div><div><strong data-i18n="in_transit">In Transit</strong><p style="font-size:0.85rem;color:var(--text-light);" data-i18n="tech_en_route">Technician is on the way</p></div></div>
+        <div class="step" data-step="in_progress"><div class="step-icon"><i class="fas fa-tools"></i></div><div><strong data-i18n="work_started">Work Started</strong><p style="font-size:0.85rem;color:var(--text-light);" data-i18n="tech_working">Technician is working on site</p></div></div>
+        <div class="step" data-step="completed"><div class="step-icon"><i class="fas fa-flag-checkered"></i></div><div><strong data-i18n="completed">Completed</strong><p style="font-size:0.85rem;color:var(--text-light);" data-i18n="job_done">Job is done</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col"><h3 data-i18n="site_name">FUNDI TZ</h3><p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p></div>
+      <div class="footer-col"><h3 data-i18n="footer_links">Quick Links</h3><ul><li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li><li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li></ul></div>
+      <div class="footer-col"><h3 data-i18n="footer_contact">Contact Us</h3><ul><li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li><li><i class="fas fa-phone"></i> +255 700 000 000</li><li><i class="fas fa-envelope"></i> info@funditz.com</li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p></div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+const userStr = localStorage.getItem('user');
+if (!userStr) window.location.href = 'login.html';
+
+const urlParams = new URLSearchParams(window.location.search);
+const requestId = urlParams.get('request_id');
+let pollingInterval = null;
+
+if (!requestId) {
+  document.getElementById('loading-spinner').style.display = 'none';
+  document.getElementById('error-message').style.display = 'block';
+  document.getElementById('error-message').textContent = 'No request ID provided.';
+}
+
+function fetchTracking() {
+  if (!requestId) return;
+
+  fetch('api/tracking.php?action=service_status&request_id=' + requestId)
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('loading-spinner').style.display = 'none';
+
+      if (data.success && data.request) {
+        const req = data.request;
+        document.getElementById('tracking-content').style.display = 'block';
+
+        if (req.technician_name) {
+          document.getElementById('tech-name').textContent = req.technician_name;
+        }
+        if (req.technician_photo) {
+          const avatar = document.getElementById('tech-avatar');
+          avatar.innerHTML = '<img src="' + req.technician_photo + '" alt="' + req.technician_name + '">';
+        }
+
+        const statusLabels = {
+          'assigned': 'Assigned', 'accepted': 'Accepted',
+          'in_transit': 'In Transit', 'in_progress': 'Working',
+          'completed': 'Completed', 'cancelled': 'Cancelled'
+        };
+        const techStatus = document.getElementById('tech-status');
+        techStatus.innerHTML = '<span class="pulse-dot"></span> ' + (statusLabels[req.status] || req.status);
+
+        document.querySelectorAll('#progress-steps .step').forEach(s => {
+          s.classList.remove('active', 'completed');
+          if (s.dataset.step === req.status || (req.status === 'in_progress' && ['accepted','in_transit'].includes(s.dataset.step)) || (req.status === 'completed' && s.dataset.step !== 'completed' && ['accepted','in_transit','in_progress'].includes(s.dataset.step))) {
+            s.classList.add('completed');
+          }
+          if (s.dataset.step === req.status) s.classList.add('active');
+        });
+
+        if (req.location && req.location.latitude) {
+          document.getElementById('coords-display').style.display = 'block';
+          document.getElementById('coords-display').innerHTML = '<i class="fas fa-location-dot"></i> Lat: ' + req.location.latitude.toFixed(4) + ', Lng: ' + req.location.longitude.toFixed(4) + ' <small>(updated: ' + new Date(req.location.updated_at).toLocaleTimeString() + ')</small>';
+
+          const mapEl = document.getElementById('map-container');
+          mapEl.innerHTML = '<iframe width="100%" height="100%" frameborder="0" style="border:0;border-radius:var(--border-radius-lg);" src="https://www.openstreetmap.org/export/embed.html?bbox=' + (req.location.longitude - 0.02) + ',' + (req.location.latitude - 0.02) + ',' + (req.location.longitude + 0.02) + ',' + (req.location.latitude + 0.02) + '&layer=transportmap&marker=' + req.location.latitude + ',' + req.location.longitude + '" allowfullscreen></iframe>';
+
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+              fetch('api/tracking.php?action=eta&technician_id=' + req.technician_id + '&customer_lat=' + pos.coords.latitude + '&customer_lng=' + pos.coords.longitude)
+                .then(r => r.json())
+                .then(eta => {
+                  if (eta.success) {
+                    document.getElementById('eta-minutes').textContent = eta.eta_minutes;
+                    document.getElementById('distance-text').textContent = 'Distance: ' + eta.distance_km + ' km | Speed: ' + eta.speed_kmh + ' km/h';
+                  }
+                });
+            });
+          }
+        }
+      } else {
+        document.getElementById('loading-spinner').style.display = 'none';
+        document.getElementById('error-message').style.display = 'block';
+        document.getElementById('error-message').textContent = data.message || 'Tracking not available';
+      }
+    })
+    .catch(() => {
+      document.getElementById('loading-spinner').style.display = 'none';
+      document.getElementById('error-message').style.display = 'block';
+      document.getElementById('error-message').textContent = 'Error loading tracking data';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof updateAuthUI === 'function') updateAuthUI();
+  if (requestId) {
+    fetchTracking();
+    pollingInterval = setInterval(fetchTracking, 10000);
+  }
+});
+</script>
+</body>
+</html>
+

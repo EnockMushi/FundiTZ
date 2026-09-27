@@ -1,0 +1,2534 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="admin_title">Admin Dashboard | FUNDI TZ</title>
+  <meta name="description" content="FUNDI TZ Admin Dashboard - Manage technicians, users, service requests, and site settings.">
+  <meta name="keywords" content="fundi, admin, dashboard, Tanzania, technician management">
+  <meta name="author" content="FUNDI TZ">
+  <meta property="og:title" content="Admin Dashboard | FUNDI TZ">
+  <meta property="og:description" content="Manage your FUNDI TZ platform - technicians, users, requests, and settings.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/admin/">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <!-- Google Fonts -->
+  
+  
+  
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  
+  <style>
+    /* Admin Specific Styles */
+    :root {
+        --sidebar-width: 260px;
+        --header-height: 70px;
+    }
+
+    body {
+        display: flex;
+        background-color: var(--bg-body);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: var(--sidebar-width);
+        background: white;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+        height: var(--header-height);
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar-logo {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+    }
+
+    .sidebar-menu {
+        padding: 20px 0;
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 24px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+        cursor: pointer;
+    }
+
+    .menu-item:hover, .menu-item.active {
+        background-color: #f0f9ff;
+        color: var(--primary-color);
+        border-left-color: var(--primary-color);
+    }
+
+    .menu-item i {
+        width: 24px;
+        margin-right: 12px;
+        text-align: center;
+    }
+
+    .sidebar-footer {
+        padding: 20px 24px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* Main Content */
+    .main-content {
+        flex: 1;
+        margin-left: var(--sidebar-width);
+        display: flex;
+        flex-direction: column;
+        transition: margin 0.3s ease;
+        width: calc(100% - var(--sidebar-width));
+    }
+
+    /* Header */
+    .dashboard-header {
+        height: var(--header-height);
+        background: white;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        position: sticky;
+        top: 0;
+        z-index: 900;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .mobile-toggle-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+    }
+
+    .page-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    /* Dashboard Content */
+    .content-wrapper {
+        padding: 30px;
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 24px;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-md);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border: 1px solid var(--border-color);
+        transition: var(--transition);
+    }
+
+    .stat-info h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 5px 0;
+        color: var(--primary-color);
+    }
+
+    .stat-info p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: transparent;
+    }
+
+    /* Content Sections */
+    .content-section {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Table Styles */
+    .table-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+
+    .table-header-row {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Evenly distribute header actions and make search bar fill remaining space */
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .header-actions h3 {
+        margin: 0;
+        white-space: nowrap;
+        margin-right: 8px;
+    }
+    .header-actions .table-search {
+        flex-grow: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 6px 12px;
+        min-width: 200px;
+    }
+    .header-actions .table-search input { 
+        width: 100%; 
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 0.95rem;
+    }
+    .header-actions .btn {
+        white-space: nowrap;
+    }
+    @media (max-width: 768px) {
+        .header-actions > * {
+            flex: 1 1 auto;
+        }
+        .header-actions .table-search {
+            width: 100%;
+            margin-top: 4px;
+        }
+    }
+
+    /* Form Styles */
+    .settings-form {
+        width: 100%;
+        max-width: none;
+        background: white;
+        padding: 30px;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-color);
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .form-grid .full {
+        grid-column: 1 / -1;
+    }
+    .settings-header {
+        max-width: 800px;
+        margin-bottom: 10px;
+    }
+    .settings-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+    }
+    .settings-tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 2px solid var(--border-color);
+        margin-bottom: 24px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .settings-tab {
+        background: none;
+        border: none;
+        padding: 10px 18px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-light);
+        cursor: pointer;
+        white-space: nowrap;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        transition: all 0.2s;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .settings-tab:hover {
+        color: var(--primary-color);
+        background: var(--bg-body);
+        border-radius: 6px 6px 0 0;
+    }
+    .settings-tab.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+    }
+    .fab-actions {
+        position: fixed;
+        right: 24px;
+        bottom: 100px;
+        z-index: 1100;
+        pointer-events: auto;
+    }
+    .fab-actions .btn {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-lg);
+    }
+    .fab-actions .btn i {
+        font-size: 1.2rem;
+    }
+    .visually-hidden {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+    @media (max-width: 768px) {
+        .fab-actions { right: 16px; bottom: 90px; }
+        .fab-actions .btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg);
+        }
+        .fab-actions .btn span {
+            display: none;
+        }
+    }
+    .is-hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        :root { --sidebar-width: 0px; }
+        .sidebar { transform: translateX(-100%); width: 260px; }
+        .sidebar.active { transform: translateX(0); }
+        .mobile-toggle-btn { display: block; }
+        .main-content { width: 100%; }
+        /* Overlay when sidebar is active */
+        .sidebar-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 999;
+            display: none;
+        }
+        .sidebar-overlay.active { display: block; }
+    }
+    @media (max-width: 768px) {
+        .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 1200px) {
+        .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1600px) {
+        .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <a href="../index.html" class="sidebar-logo">
+            <i class="fas fa-tools"></i> <span data-i18n="site_name">FUNDI TZ</span>
+        </a>
+    </div>
+    
+    <div class="sidebar-menu">
+        <div class="menu-item active" onclick="showSection('dashboard', this)">
+            <i class="fas fa-th-large"></i> <span data-i18n="admin_menu_dashboard">Dashboard</span>
+        </div>
+        <div class="menu-item" onclick="showSection('technicians', this)">
+            <i class="fas fa-hard-hat"></i> <span data-i18n="admin_menu_technicians">Technicians</span>
+        </div>
+        <div class="menu-item" onclick="showSection('users', this)">
+            <i class="fas fa-users-cog"></i> <span data-i18n="admin_menu_users">Users</span>
+        </div>
+        <div class="menu-item" onclick="showSection('requests', this)">
+            <i class="fas fa-list-check"></i> <span data-i18n="admin_menu_requests">Requests</span>
+        </div>
+        <div class="menu-item" onclick="showSection('settings', this)">
+            <i class="fas fa-cog"></i> <span data-i18n="admin_menu_settings">Settings</span>
+        </div>
+        <div class="menu-item" onclick="showSection('activity', this)">
+            <i class="fas fa-history"></i> <span data-i18n="admin_menu_activity">Activity Log</span>
+        </div>
+        <div class="menu-item" onclick="showSection('profile', this)">
+            <i class="fas fa-user-cog"></i> <span data-i18n="admin_menu_profile">My Profile</span>
+        </div>
+        <div class="menu-item" onclick="showSection('help', this)">
+            <i class="fas fa-question-circle"></i> <span data-i18n="help_shortcuts">Help & Shortcuts</span>
+        </div>
+    </div>
+    
+    <div class="sidebar-footer">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+            <div style="width: 32px; height: 32px; background: var(--primary-color); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div>
+                <div style="font-weight: 600; font-size: 0.9rem;">Admin</div>
+                <div style="font-size: 0.75rem; color: var(--text-light);" data-i18n="administrator_role">Administrator</div>
+            </div>
+        </div>
+        <button id="logout-btn" class="btn btn-sm btn-outline" style="width: 100%; border-color: var(--danger-color); color: var(--danger-color);">
+            <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span>
+        </button>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+    <header class="dashboard-header">
+        <div class="header-left">
+            <button class="mobile-toggle-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h2 class="page-title" id="page-title">Dashboard</h2>
+        </div>
+        
+        <div class="header-right">
+            <a href="../index.html" target="_blank" class="btn btn-sm btn-text">
+                <i class="fas fa-external-link-alt"></i> <span data-i18n="view_site">View Site</span>
+            </a>
+            <button id="lang-toggle-btn" class="btn btn-sm btn-outline" style="color: var(--primary-color); border-color: var(--border-color);">
+                <i class="fas fa-globe"></i> English
+            </button>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+        
+        <!-- DASHBOARD SECTION -->
+        <div id="section-dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card fade-in-up" style="animation-delay: 0.05s; cursor: pointer;" onclick="showSection('technicians', document.querySelectorAll('.menu-item')[1])">
+                    <div class="stat-info">
+                        <h3 id="dash-pending">0</h3>
+                        <p data-i18n="admin_stats_pending">Pending Verifications</p>
+                    </div>
+                    <div class="stat-icon" style="background: #fffbeb; color: #f59e0b;">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-card fade-in-up" style="animation-delay: 0.1s; cursor: pointer;" onclick="showSection('technicians', document.querySelectorAll('.menu-item')[1])">
+                    <div class="stat-info">
+                        <h3 id="dash-active">0</h3>
+                        <p data-i18n="admin_stats_active">Active Technicians</p>
+                    </div>
+                    <div class="stat-icon" style="background: #ecfdf5; color: #10b981;">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                </div>
+                <div class="stat-card fade-in-up" style="animation-delay: 0.15s; cursor: pointer;" onclick="showSection('users', document.querySelectorAll('.menu-item')[2])">
+                    <div class="stat-info">
+                        <h3 id="dash-users">0</h3>
+                        <p data-i18n="admin_stats_users">Total Users</p>
+                    </div>
+                    <div class="stat-icon" style="background: #eff6ff; color: #3b82f6;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="stat-card fade-in-up" style="animation-delay: 0.2s; cursor: pointer;" onclick="showSection('requests', document.querySelectorAll('.menu-item')[3])">
+                    <div class="stat-info">
+                        <h3 id="dash-requests">0</h3>
+                        <p data-i18n="total_requests">Total Requests</p>
+                    </div>
+                    <div class="stat-icon" style="background: #f0f9ff; color: #3b82f6;">
+                        <i class="fas fa-list-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity / Activity Log -->
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-clock"></i> <span data-i18n="recent_activity">Recent Activity</span>
+                        </h3>
+                        <button onclick="loadActivityLog()" class="btn btn-sm btn-outline">
+                            <i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Refresh</span>
+                        </button>
+                        <div class="table-search">
+                            <i class="fas fa-search" style="color: var(--text-light);"></i>
+                            <input id="activity-search" type="text" data-i18n="search_activity" placeholder="Search activity...">
+                        </div>
+                    </div>
+                </div>
+                <div id="activity-loading" style="text-align: center; padding: 40px; display: none;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                <div class="table-responsive">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="user">User</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="action">Action</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="description">Description</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="ip_address">IP</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="date">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activity-list">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                    <div id="activity-no-data" style="text-align: center; padding: 40px; color: var(--text-light); display: none;">
+                        <p data-i18n="no_activity_logs">No activity logs found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TECHNICIANS SECTION -->
+        <div id="section-technicians" class="content-section">
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-clipboard-list"></i> <span data-i18n="pending_verifications">Pending Verifications</span>
+                        </h3>
+                        <button onclick="bulkApproveTechnicians()" class="btn btn-sm btn-primary super-admin-only"><i class="fas fa-check"></i> <span data-i18n="approve_selected">Approve Selected</span></button>
+                        <button onclick="bulkRejectTechnicians()" class="btn btn-sm btn-outline super-admin-only"><i class="fas fa-times"></i> <span data-i18n="reject_selected">Reject Selected</span></button>
+                        <button onclick="loadPendingTechnicians()" class="btn btn-sm btn-outline">
+                            <i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Refresh</span>
+                        </button>
+                        <div class="table-search">
+                            <i class="fas fa-search" style="color: var(--text-light);"></i>
+                            <input id="tech-search" type="text" data-i18n="search_technicians" placeholder="Search technicians...">
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="tech-loading" style="text-align: center; padding: 40px; display: none;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                                <th style="padding: 15px 24px; text-align: left;"><input type="checkbox" id="tech-select-all"></th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="name">Name</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="profession">Profession</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="experience">Experience</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="id_document">Document</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="status">Status</th>
+                                <th style="padding: 15px 24px; text-align: right;" data-i18n="actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="technicians-list">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                    <div id="tech-no-data" style="text-align: center; padding: 40px; color: var(--text-light); display: none;">
+                        <p data-i18n="no_technicians_desc">No technicians found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS SECTION -->
+        <div id="section-settings" class="content-section">
+            <div class="settings-form fade-in-up">
+                <div class="settings-header">
+                    <h3 style="margin-bottom: 10px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);">
+                        <i class="fas fa-sliders-h"></i> <span data-i18n="admin_section_settings">Site Settings</span>
+                    </h3>
+                </div>
+
+                <!-- Settings Tabs -->
+                <div class="settings-tabs" style="display: flex; gap: 4px; border-bottom: 2px solid var(--border-color); margin-bottom: 24px; overflow-x: auto;">
+                    <button type="button" class="settings-tab active" data-tab="general" onclick="switchSettingsTab('general')">
+                        <i class="fas fa-building"></i> <span data-i18n="set_tab_general">General</span>
+                    </button>
+                    <button type="button" class="settings-tab" data-tab="branding" onclick="switchSettingsTab('branding')">
+                        <i class="fas fa-palette"></i> <span data-i18n="set_tab_branding">Branding</span>
+                    </button>
+                    <button type="button" class="settings-tab" data-tab="security" onclick="switchSettingsTab('security')">
+                        <i class="fas fa-shield-alt"></i> <span data-i18n="set_tab_security">Security</span>
+                    </button>
+                    <button type="button" class="settings-tab" data-tab="email" onclick="switchSettingsTab('email')">
+                        <i class="fas fa-envelope"></i> <span data-i18n="set_tab_email">Email</span>
+                    </button>
+                    <button type="button" class="settings-tab" data-tab="seo" onclick="switchSettingsTab('seo')">
+                        <i class="fas fa-search"></i> <span data-i18n="set_tab_seo">SEO</span>
+                    </button>
+                    <button type="button" class="settings-tab" data-tab="maintenance" onclick="switchSettingsTab('maintenance')">
+                        <i class="fas fa-wrench"></i> <span data-i18n="set_tab_maintenance">Maintenance</span>
+                    </button>
+                </div>
+
+                <form id="settings-form">
+                    <!-- GENERAL TAB -->
+                    <div class="settings-panel" id="settings-general">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label data-i18n="label_company_name">Company Name</label>
+                                <input type="text" name="company_name" id="set_company_name">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_site_name">Site Name</label>
+                                <input type="text" name="site_name" id="set_site_name">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_contact_email">Contact Email</label>
+                                <input type="email" name="contact_email" id="set_contact_email">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_contact_phone">Phone Number</label>
+                                <input type="text" name="contact_phone" id="set_contact_phone">
+                            </div>
+                            <div class="form-group full">
+                                <label data-i18n="label_address">Address</label>
+                                <input type="text" name="address" id="set_address">
+                            </div>
+                            <div class="form-group full">
+                                <label data-i18n="label_site_desc">Site Description</label>
+                                <textarea name="site_desc" id="set_site_desc" rows="3" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:6px;"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_timezone">Timezone</label>
+                                <select name="timezone" id="set_timezone" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="Africa/Dar_es_Salaam">Africa/Dar es Salaam (EAT, UTC+3)</option>
+                                    <option value="Africa/Nairobi">Africa/Nairobi (EAT, UTC+3)</option>
+                                    <option value="Africa/Kampala">Africa/Kampala (EAT, UTC+3)</option>
+                                    <option value="UTC">UTC</option>
+                                    <option value="America/New_York">America/New_York (ET)</option>
+                                    <option value="Europe/London">Europe/London (GMT/BST)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_currency">Currency</label>
+                                <select name="currency" id="set_currency" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="TSh">TSh (Tanzanian Shilling)</option>
+                                    <option value="KES">KES (Kenyan Shilling)</option>
+                                    <option value="UGX">UGX (Ugandan Shilling)</option>
+                                    <option value="USD">USD (US Dollar)</option>
+                                    <option value="EUR">EUR (Euro)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_default_lang">Default Language</label>
+                                <select name="default_lang" id="set_default_lang" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="en">English</option>
+                                    <option value="sw">Kiswahili</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_items_per_page">Items Per Page</label>
+                                <input type="number" name="items_per_page" id="set_items_per_page" min="5" max="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BRANDING TAB -->
+                    <div class="settings-panel" id="settings-branding" style="display:none;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label data-i18n="label_primary_color">Primary Color</label>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input type="color" name="primary_color" id="set_primary_color" style="width:48px; height:40px; padding:2px; border:1px solid var(--border-color); border-radius:6px; cursor:pointer;">
+                                    <input type="text" id="set_primary_color_hex" style="flex:1; padding:10px; border:1px solid var(--border-color); border-radius:6px;" placeholder="#0891b2">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_secondary_color">Secondary Color</label>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input type="color" name="secondary_color" id="set_secondary_color" style="width:48px; height:40px; padding:2px; border:1px solid var(--border-color); border-radius:6px; cursor:pointer;">
+                                    <input type="text" id="set_secondary_color_hex" style="flex:1; padding:10px; border:1px solid var(--border-color); border-radius:6px;" placeholder="#0891b2">
+                                </div>
+                            </div>
+                            <div class="form-group full">
+                                <label data-i18n="label_logo">Site Logo</label>
+                                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                                    <div id="logo-preview" style="width:120px; height:60px; border:1px dashed var(--border-color); border-radius:6px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#f8fafc;">
+                                        <img id="logo-preview-img" src="" alt="Logo" style="max-width:100%; max-height:100%; display:none;">
+                                        <span id="logo-placeholder" style="font-size:0.75rem; color:var(--text-light);" data-i18n="no_logo">No logo</span>
+                                    </div>
+                                    <div>
+                                        <input type="file" id="set_logo_upload" accept="image/png,image/jpeg,image/svg+xml" style="display:none;" onchange="previewSettingsImage(this, 'logo')">
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('set_logo_upload').click()">
+                                            <i class="fas fa-upload"></i> <span data-i18n="upload_logo">Upload Logo</span>
+                                        </button>
+                                        <button type="button" class="btn btn-outline btn-sm" onclick="removeSettingsImage('logo')" style="margin-left:4px;">
+                                            <i class="fas fa-times"></i> <span data-i18n="remove">Remove</span>
+                                        </button>
+                                        <input type="hidden" name="logo" id="set_logo" value="">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group full">
+                                <label data-i18n="label_favicon">Favicon</label>
+                                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                                    <div id="favicon-preview" style="width:40px; height:40px; border:1px dashed var(--border-color); border-radius:6px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#f8fafc;">
+                                        <img id="favicon-preview-img" src="" alt="Favicon" style="max-width:100%; max-height:100%; display:none;">
+                                        <span id="favicon-placeholder" style="font-size:0.65rem; color:var(--text-light);" data-i18n="no_favicon">No favicon</span>
+                                    </div>
+                                    <div>
+                                        <input type="file" id="set_favicon_upload" accept="image/png,image/x-icon,image/svg+xml" style="display:none;" onchange="previewSettingsImage(this, 'favicon')">
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('set_favicon_upload').click()">
+                                            <i class="fas fa-upload"></i> <span data-i18n="upload_favicon">Upload Favicon</span>
+                                        </button>
+                                        <button type="button" class="btn btn-outline btn-sm" onclick="removeSettingsImage('favicon')" style="margin-left:4px;">
+                                            <i class="fas fa-times"></i> <span data-i18n="remove">Remove</span>
+                                        </button>
+                                        <input type="hidden" name="favicon" id="set_favicon" value="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECURITY TAB -->
+                    <div class="settings-panel" id="settings-security" style="display:none;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label data-i18n="label_min_password">Min Password Length</label>
+                                <input type="number" name="min_password_length" id="set_min_password_length" min="4" max="64">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_session_timeout">Session Timeout (minutes)</label>
+                                <input type="number" name="session_timeout" id="set_session_timeout" min="5" max="1440">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_max_login_attempts">Max Login Attempts</label>
+                                <input type="number" name="max_login_attempts" id="set_max_login_attempts" min="1" max="20">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_register_enabled">Allow Registration</label>
+                                <select name="registration_enabled" id="set_registration_enabled" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="1" data-i18n="enabled">Enabled</option>
+                                    <option value="0" data-i18n="disabled">Disabled</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_tech_auto_approve">Auto-Approve Technicians</label>
+                                <select name="tech_auto_approve" id="set_tech_auto_approve" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="0" data-i18n="manual_review">Manual Review</option>
+                                    <option value="1" data-i18n="auto_approve">Auto Approve</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_enforce_verify">Require Email Verification</label>
+                                <select name="enforce_email_verify" id="set_enforce_email_verify" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="1" data-i18n="yes">Yes</option>
+                                    <option value="0" data-i18n="no">No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EMAIL TAB -->
+                    <div class="settings-panel" id="settings-email" style="display:none;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label data-i18n="label_mail_driver">Mail Driver</label>
+                                <select name="mail_driver" id="set_mail_driver" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="smtp">SMTP</option>
+                                    <option value="sendmail">Sendmail</option>
+                                    <option value="mail">PHP mail()</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_mail_host">SMTP Host</label>
+                                <input type="text" name="mail_host" id="set_mail_host" placeholder="smtp.gmail.com">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_mail_port">SMTP Port</label>
+                                <input type="number" name="mail_port" id="set_mail_port" placeholder="587">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_mail_encryption">SMTP Encryption</label>
+                                <select name="mail_encryption" id="set_mail_encryption" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="tls">TLS</option>
+                                    <option value="ssl">SSL</option>
+                                    <option value="none">None</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_mail_username">SMTP Username</label>
+                                <input type="text" name="mail_username" id="set_mail_username" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_mail_password">SMTP Password</label>
+                                <div style="position:relative;">
+                                    <input type="password" name="mail_password" id="set_mail_password" autocomplete="off" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:6px;">
+                                    <span style="position:absolute; right:10px; top:10px; cursor:pointer;" onclick="togglePassword('set_mail_password')">
+                                        <i class="fas fa-eye" id="set_mail_password_icon"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_mail_from_name">From Name</label>
+                                <input type="text" name="mail_from_name" id="set_mail_from_name" placeholder="FUNDI TZ">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_mail_from_email">From Email</label>
+                                <input type="email" name="mail_from_email" id="set_mail_from_email" placeholder="noreply@funditz.com">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEO TAB -->
+                    <div class="settings-panel" id="settings-seo" style="display:none;">
+                        <div class="form-grid">
+                            <div class="form-group full">
+                                <label data-i18n="label_meta_keywords">Default Meta Keywords</label>
+                                <textarea name="meta_keywords" id="set_meta_keywords" rows="2" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:6px;" placeholder="fundi, technician, Tanzania, repair, maintenance"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_ga_id">Google Analytics ID</label>
+                                <input type="text" name="ga_id" id="set_ga_id" placeholder="G-XXXXXXXXXX">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_gtm_id">Google Tag Manager ID</label>
+                                <input type="text" name="gtm_id" id="set_gtm_id" placeholder="GTM-XXXXXXX">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_fb_pixel">Facebook Pixel ID</label>
+                                <input type="text" name="fb_pixel" id="set_fb_pixel" placeholder="123456789012345">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label_robots_txt">Robots.txt</label>
+                                <select name="robots_txt" id="set_robots_txt" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                    <option value="index,follow">Index & Follow</option>
+                                    <option value="noindex,nofollow">No Index & No Follow</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MAINTENANCE TAB -->
+                    <div class="settings-panel" id="settings-maintenance" style="display:none;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label data-i18n="label_maintenance_mode">Maintenance Mode</label>
+                                <select name="maintenance_mode" id="set_maintenance_mode" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;" onchange="toggleMaintenanceMsg(this.value)">
+                                    <option value="0" data-i18n="disabled">Disabled</option>
+                                    <option value="1" data-i18n="enabled">Enabled</option>
+                                </select>
+                            </div>
+                            <div class="form-group full">
+                                <label data-i18n="label_maintenance_msg">Maintenance Message</label>
+                                <textarea name="maintenance_message" id="set_maintenance_message" rows="3" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:6px;" placeholder="We are currently undergoing scheduled maintenance. Please check back shortly."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> <span data-i18n="btn_save_settings">Save Settings</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- USERS SECTION -->
+        <div id="section-users" class="content-section">
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-users-cog"></i> <span data-i18n="admin_menu_users">Users</span>
+                        </h3>
+                        <button onclick="showAddUserModal()" class="btn btn-sm btn-primary super-admin-only" style="background: var(--accent-color);">
+                            <i class="fas fa-user-plus"></i> <span data-i18n="add_user">Add User</span>
+                        </button>
+                        <button onclick="exportUsersCSV()" class="btn btn-sm btn-text">
+                            <i class="fas fa-file-csv"></i> <span data-i18n="export_csv">Export CSV</span>
+                        </button>
+                        <input id="users-csv-input" type="file" accept=".csv" style="display:none" />
+                        <button onclick="document.getElementById('users-csv-input').click()" class="btn btn-sm btn-text super-admin-only">
+                            <i class="fas fa-file-import"></i> <span data-i18n="import_csv">Import CSV</span>
+                        </button>
+                        <button onclick="activateSelectedUsers()" class="btn btn-sm btn-primary super-admin-only"><i class="fas fa-user-check"></i> <span data-i18n="activate">Activate</span></button>
+                        <button onclick="deactivateSelectedUsers()" class="btn btn-sm btn-outline super-admin-only"><i class="fas fa-user-slash"></i> <span data-i18n="deactivate">Deactivate</span></button>
+                        <button onclick="deleteSelectedUsers()" class="btn btn-sm btn-outline super-admin-only"><i class="fas fa-trash"></i> <span data-i18n="delete">Delete</span></button>
+                        <button onclick="loadUsers()" class="btn btn-sm btn-outline">
+                            <i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Refresh</span>
+                        </button>
+                        <div class="table-search">
+                            <i class="fas fa-search" style="color: var(--text-light);"></i>
+                            <input id="user-search" type="text" data-i18n="search_users" placeholder="Search users...">
+                        </div>
+                    </div>
+                </div>
+                <div id="users-loading" style="text-align: center; padding: 40px; display: none;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                <div class="table-responsive">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                                <th style="padding: 15px 24px; text-align: left;"><input type="checkbox" id="users-select-all"></th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="name">Name</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="email">Email</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="active">Active</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="role">Role</th>
+                                <th style="padding: 15px 24px; text-align: right;" data-i18n="actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-list"></tbody>
+                        <tbody id="users-empty" style="display:none;">
+                            <tr><td colspan="6" style="padding:20px; text-align:center; color: var(--text-light);" data-i18n="no_users_found">No users found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- REQUESTS SECTION -->
+        <div id="section-requests" class="content-section">
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-list-check"></i> <span data-i18n="admin_menu_requests">Requests</span>
+                        </h3>
+                        <button onclick="exportRequestsCSV()" class="btn btn-sm btn-text">
+                            <i class="fas fa-file-csv"></i> <span data-i18n="export_csv">Export CSV</span>
+                        </button>
+                        <button onclick="approveSelectedRequests()" class="btn btn-sm btn-primary super-admin-only"><i class="fas fa-check"></i> <span data-i18n="approve_btn">Approve</span></button>
+                        <button onclick="completeSelectedRequests()" class="btn btn-sm btn-outline super-admin-only"><i class="fas fa-check-double"></i> <span data-i18n="complete_btn">Complete</span></button>
+                        <button onclick="cancelSelectedRequests()" class="btn btn-sm btn-outline super-admin-only"><i class="fas fa-times"></i> <span data-i18n="cancel_btn">Cancel</span></button>
+                        <button onclick="loadRequests()" class="btn btn-sm btn-outline">
+                            <i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Refresh</span>
+                        </button>
+                        <div class="table-search">
+                            <i class="fas fa-search" style="color: var(--text-light);"></i>
+                            <input id="req-search" type="text" data-i18n="search_requests" placeholder="Search requests...">
+                        </div>
+                    </div>
+                </div>
+                <div id="req-loading" style="text-align: center; padding: 40px; display: none;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                <div class="table-responsive">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                                <th style="padding: 15px 24px; text-align: left;"><input type="checkbox" id="req-select-all"></th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="user">User</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="technician_short">Technician</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="type">Type</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="status">Status</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="date">Date</th>
+                                <th style="padding: 15px 24px; text-align: right;" data-i18n="actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="req-list"></tbody>
+                        <tbody id="req-empty" style="display:none;">
+                            <tr><td colspan="7" style="padding:20px; text-align:center; color: var(--text-light);" data-i18n="no_requests_found">No requests found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIVITY LOG SECTION -->
+        <div id="section-activity" class="content-section">
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-history"></i> <span data-i18n="activity_log_title">Activity Log</span>
+                        </h3>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <label for="activity-limit" style="font-size: 0.85rem; color: var(--text-light); white-space: nowrap;" data-i18n="show">Show</label>
+                            <select id="activity-limit" onchange="loadActivityLog()" style="padding: 6px 10px; border: 1px solid var(--border-color); border-radius: var(--border-radius); font-size: 0.85rem;">
+                                <option value="25">25</option>
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        <button onclick="loadActivityLog()" class="btn btn-sm btn-outline">
+                            <i class="fas fa-sync-alt"></i> <span data-i18n="refresh">Refresh</span>
+                        </button>
+                        <div class="table-search">
+                            <i class="fas fa-search" style="color: var(--text-light);"></i>
+                            <input id="activity-log-search" type="text" data-i18n="search_activity" placeholder="Search activity...">
+                        </div>
+                    </div>
+                </div>
+                <div id="activity-log-loading" style="text-align: center; padding: 40px; display: none;">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                </div>
+                <div class="table-responsive">
+                    <table class="table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="user">User</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="action">Action</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="description">Description</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="ip_address">IP</th>
+                                <th style="padding: 15px 24px; text-align: left;" data-i18n="date">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activity-log-list">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                    <div id="activity-log-no-data" style="text-align: center; padding: 40px; color: var(--text-light); display: none;">
+                        <p data-i18n="no_activity_logs">No activity logs found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-help" class="content-section">
+            <div class="table-card">
+                <div class="table-header-row">
+                    <div class="header-actions">
+                        <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">
+                            <i class="fas fa-question-circle"></i> <span data-i18n="help_shortcuts_title">Help & Shortcuts</span>
+                        </h3>
+                    </div>
+                </div>
+                <div style="padding: 24px;">
+                    <div style="margin-bottom: 30px;">
+                        <h4 style="margin: 0 0 12px 0; color: var(--text-dark);"><i class="fas fa-keyboard"></i> <span data-i18n="keyboard_shortcuts">Keyboard Shortcuts</span></h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--bg-body); border-radius: var(--border-radius);">
+                                <span style="color: var(--text-dark);" data-i18n="shortcut_dashboard">Go to Dashboard</span>
+                                <kbd style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid #ccc;">Alt + D</kbd>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--bg-body); border-radius: var(--border-radius);">
+                                <span style="color: var(--text-dark);" data-i18n="shortcut_technicians">Go to Technicians</span>
+                                <kbd style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid #ccc;">Alt + T</kbd>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--bg-body); border-radius: var(--border-radius);">
+                                <span style="color: var(--text-dark);" data-i18n="shortcut_users">Go to Users</span>
+                                <kbd style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid #ccc;">Alt + U</kbd>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--bg-body); border-radius: var(--border-radius);">
+                                <span style="color: var(--text-dark);" data-i18n="shortcut_requests">Go to Requests</span>
+                                <kbd style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid #ccc;">Alt + R</kbd>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--bg-body); border-radius: var(--border-radius);">
+                                <span style="color: var(--text-dark);" data-i18n="shortcut_settings">Go to Settings</span>
+                                <kbd style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid #ccc;">Alt + S</kbd>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--bg-body); border-radius: var(--border-radius);">
+                                <span style="color: var(--text-dark);" data-i18n="shortcut_activity">Go to Activity Log</span>
+                                <kbd style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid #ccc;">Alt + A</kbd>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--bg-body); border-radius: var(--border-radius);">
+                                <span style="color: var(--text-dark);" data-i18n="shortcut_refresh">Refresh current view</span>
+                                <kbd style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; border: 1px solid #ccc;">F5</kbd>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="margin: 0 0 12px 0; color: var(--text-dark);"><i class="fas fa-info-circle"></i> <span data-i18n="about_funditz">About FUNDI TZ</span></h4>
+                        <p style="color: var(--text-light); line-height: 1.7; margin: 0;" data-i18n="about_description">FUNDI TZ is a platform connecting customers with verified technicians in Tanzania. The admin panel allows you to manage users, technicians, service requests, site settings, and monitor platform activity.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE SECTION -->
+        <div id="section-profile" class="content-section">
+            <div class="settings-form fade-in-up">
+                <div class="settings-header">
+                    <h3 style="margin-bottom: 10px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);">
+                        <i class="fas fa-user-cog"></i> <span data-i18n="admin_section_profile">My Profile</span>
+                    </h3>
+                </div>
+                <form id="profile-form">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label data-i18n="profile_photo">Profile Photo</label>
+                            <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+                                <div id="pf-avatar-preview" style="width:80px; height:80px; border-radius:50%; border:2px dashed var(--border-color); display:flex; align-items:center; justify-content:center; overflow:hidden; background:#f8fafc;">
+                                    <img id="pf-avatar-img" src="" alt="Avatar" style="width:100%; height:100%; object-fit:cover; display:none;">
+                                    <span id="pf-avatar-placeholder" style="font-size:0.7rem; color:var(--text-light); text-align:center;" data-i18n="no_photo">No photo</span>
+                                </div>
+                                <div>
+                                    <input type="file" id="pf_avatar_upload" accept="image/png,image/jpeg" style="display:none;" onchange="uploadProfileAvatar(this)">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('pf_avatar_upload').click()">
+                                        <i class="fas fa-upload"></i> <span data-i18n="upload_photo">Upload Photo</span>
+                                    </button>
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="removeProfileAvatar()" style="margin-left:4px;">
+                                        <i class="fas fa-times"></i> <span data-i18n="remove">Remove</span>
+                                    </button>
+                                    <input type="hidden" name="avatar" id="pf_avatar" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="name">Name</label>
+                            <input type="text" name="name" id="pf_name">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="email">Email</label>
+                            <input type="email" id="pf_email" disabled style="background:#f8fafc; cursor:not-allowed;">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="label_contact_phone">Phone</label>
+                            <input type="text" name="phone" id="pf_phone">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="role">Role</label>
+                            <input type="text" id="pf_role" disabled style="background:#f8fafc; cursor:not-allowed;">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="label_default_lang">Language</label>
+                            <select name="language" id="pf_language" style="padding:10px; border:1px solid var(--border-color); border-radius:6px; width:100%;">
+                                <option value="en">English</option>
+                                <option value="sw">Kiswahili</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label data-i18n="bio">Bio</label>
+                            <textarea name="bio" id="pf_bio" rows="3" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:6px;" placeholder="Tell us about yourself..."></textarea>
+                        </div>
+                        <div class="form-group full">
+                            <label data-i18n="member_since">Member Since</label>
+                            <input type="text" id="pf_created" disabled style="background:#f8fafc; cursor:not-allowed;">
+                        </div>
+                    </div>
+                    <div class="settings-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> <span data-i18n="btn_update_profile">Update Profile</span>
+                        </button>
+                    </div>
+                </form>
+
+                <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--border-color);">
+
+                <div class="settings-header">
+                    <h4 style="margin-bottom: 15px;">
+                        <i class="fas fa-key"></i> <span data-i18n="change_password">Change Password</span>
+                    </h4>
+                </div>
+                <form id="password-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label data-i18n="current_password">Current Password</label>
+                            <input type="password" name="current_password" id="pf_current_password" required>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="new_password">New Password</label>
+                            <input type="password" name="new_password" id="pf_new_password" required minlength="6">
+                        </div>
+                        <div class="form-group full">
+                            <label data-i18n="confirm_new_password">Confirm New Password</label>
+                            <input type="password" id="pf_confirm_password" required minlength="6">
+                        </div>
+                    </div>
+                    <div class="settings-actions">
+                        <button type="submit" class="btn btn-outline">
+                            <i class="fas fa-key"></i> <span data-i18n="btn_change_password">Change Password</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Footer inside main content -->
+    <div style="padding: 20px 30px; text-align: center; border-top: 1px solid var(--border-color); color: var(--text-light); font-size: 0.85rem;">
+        &copy; 2026 FUNDI TZ. <span data-i18n="rights_reserved">All rights reserved.</span>
+    </div>
+</main>
+
+<!-- Global floating actions (outside transformed containers) -->
+<div class="fab-actions is-hidden">
+    <button type="button" class="btn btn-primary" aria-label="Save Settings" onclick="document.getElementById('settings-form').requestSubmit()">
+        <i class="fas fa-save" aria-hidden="true"></i> <span class="visually-hidden" data-i18n="btn_save_settings">Save Settings</span>
+    </button>
+    <!-- Additional FABs can be added here if needed -->
+</div>
+
+<script src="../assets/js/lang.js"></script>
+<script src="../assets/js/scripts.js"></script>
+<!-- Add User Modal -->
+<div id="add-user-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="max-width: 480px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus"></i> <span data-i18n="add_user">Add User</span></h3>
+            <button class="modal-close" onclick="closeAddUserModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label data-i18n="name">Name</label>
+                <input id="add-user-name" type="text" class="form-control" placeholder="Full name">
+            </div>
+            <div class="form-group">
+                <label data-i18n="email">Email</label>
+                <input id="add-user-email" type="email" class="form-control" placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+                <label data-i18n="password">Password</label>
+                <input id="add-user-password" type="password" class="form-control" placeholder="Min 6 characters">
+            </div>
+            <div class="form-group">
+                <label data-i18n="role">Role</label>
+                <select id="add-user-role" class="form-control">
+                    <option value="customer" data-i18n="customer_role">Customer</option>
+                    <option value="technician" data-i18n="technician_role">Technician</option>
+                    <option value="sub_admin" data-i18n="sub_admin_role">Sub Admin</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button onclick="closeAddUserModal()" class="btn btn-sm btn-secondary" data-i18n="cancel_btn">Cancel</button>
+            <button onclick="createUser()" class="btn btn-sm btn-primary" style="background: var(--accent-color);">
+                <i class="fas fa-save"></i> <span data-i18n="create_user_btn">Create</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.modal-footer .btn { min-width: 100px; }
+</style>
+
+<script>
+    // Auth Check
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user || (user.role !== 'admin' && user.role !== 'sub_admin')) {
+        window.location.href = '../login.html';
+    }
+
+    // Sidebar Toggle
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('active');
+        document.querySelector('.sidebar-overlay').classList.toggle('active');
+    }
+
+    // Section Navigation
+    function showSection(sectionId, element) {
+        // Update menu active state
+        document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+        if (element) element.classList.add('active');
+        
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+        
+        // Show target section
+        document.getElementById('section-' + sectionId).classList.add('active');
+        
+        // Update Title (using translations)
+        const t = translations[currentLang];
+        const titles = {
+            'dashboard': t.admin_menu_dashboard || 'Dashboard',
+            'technicians': t.admin_menu_technicians || 'Technicians',
+            'settings': t.admin_menu_settings || 'Settings',
+            'users': t.admin_menu_users || 'Users',
+            'requests': t.admin_menu_requests || 'Requests',
+            'activity': t.admin_menu_activity || 'Activity Log',
+            'help': t.help_shortcuts || 'Help & Shortcuts',
+            'profile': t.admin_menu_profile || 'My Profile'
+        };
+        document.getElementById('page-title').textContent = titles[sectionId] || t.admin_menu_dashboard || 'Dashboard';
+        
+        // Toggle floating save button visibility based on section
+        const fab = document.querySelector('.fab-actions');
+        if (fab) {
+            if (sectionId === 'settings') {
+                fab.classList.remove('is-hidden');
+                setupFabObserver();
+            } else {
+                fab.classList.add('is-hidden');
+                if (window.fabObserver) window.fabObserver.disconnect();
+            }
+        }
+        
+        // Load data if needed
+        if (sectionId === 'technicians') loadPendingTechnicians();
+        if (sectionId === 'dashboard') loadStats();
+        if (sectionId === 'settings') loadSettings();
+        if (sectionId === 'users') loadUsers();
+        if (sectionId === 'requests') loadRequests();
+        if (sectionId === 'activity') loadActivityLogFull();
+        if (sectionId === 'profile') loadProfile();
+        
+        // Close sidebar on mobile
+        if (window.innerWidth < 992) toggleSidebar();
+    }
+
+    // Load Stats
+    async function loadStats() {
+        try {
+            const res = await fetch('../api/admin.php?action=dashboard_stats');
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('dash-pending').textContent = data.stats.pending;
+                document.getElementById('dash-active').textContent = data.stats.active;
+                document.getElementById('dash-users').textContent = data.stats.users;
+                const rq = document.getElementById('dash-requests');
+                if (rq) rq.textContent = data.stats.requests;
+            }
+        } catch (e) {
+            console.error('Stats error:', e);
+        }
+    }
+
+    // Load Pending Technicians list
+    async function loadPendingTechnicians() {
+        const list = document.getElementById('technicians-list');
+        const spinner = document.getElementById('tech-loading');
+        const noData = document.getElementById('tech-no-data');
+        const searchInput = document.getElementById('tech-search');
+        
+        // Reset list and show spinner
+        list.innerHTML = '';
+        spinner.style.display = 'block';
+        noData.style.display = 'none';
+        
+        try {
+            // Fetch pending technicians from API
+            const res = await fetch('../api/admin.php?action=pending_technicians');
+            const data = await res.json();
+            
+            // Hide spinner
+            spinner.style.display = 'none';
+            
+            // Check if data exists
+            if (data.success && data.technicians.length > 0) {
+                // Store and render technicians
+                const technicians = data.technicians;
+                function render(rows) {
+                    list.innerHTML = '';
+                    rows.forEach(tech => {
+                    const row = document.createElement('tr');
+                    row.style.borderBottom = '1px solid var(--border-color)';
+                    row.innerHTML = `
+                        <td style="padding: 15px 24px;"><input class="tech-select" type="checkbox" value="${tech.id}"></td>
+                        <td style="padding: 15px 24px;">
+                            <div style="font-weight: 600; color: var(--primary-color);">${tech.name}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">${tech.email}</div>
+                        </td>
+                        <td style="padding: 15px 24px;">${tech.profession}</td>
+                        <td style="padding: 15px 24px;">${tech.experience}</td>
+                        <td style="padding: 15px 24px;">
+                            ${tech.id_doc ? `<a href="${tech.id_doc}" target="_blank" class="btn btn-sm btn-secondary">${translations[currentLang].view_id || 'View ID'}</a>` : '-'}
+                        </td>
+                        <td style="padding: 15px 24px;">
+                            <span class="admin-status-badge ${tech.status}">${tech.status}</span>
+                        </td>
+                        <td style="padding: 15px 24px; text-align: right;">
+                            <select onchange="handleAction(${tech.id}, this.value)" class="status-select super-admin-only" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-color);cursor:pointer;">
+                                <option value="">— Change Status —</option>
+                                <option value="approved">Approve</option>
+                                <option value="pending">Set Pending</option>
+                                <option value="rejected">Reject</option>
+                            </select>
+                        </td>
+                    `;
+                    list.appendChild(row);
+                    });
+                }
+                render(technicians);
+
+                // Bind search filter
+                if (searchInput) {
+                    searchInput.oninput = () => {
+                        const q = searchInput.value.toLowerCase();
+                        const filtered = technicians.filter(t => 
+                            (t.name || '').toLowerCase().includes(q) ||
+                            (t.email || '').toLowerCase().includes(q) ||
+                            (t.profession || '').toLowerCase().includes(q)
+                        );
+                        render(filtered);
+                        noData.style.display = filtered.length ? 'none' : 'block';
+                    };
+                }
+                const selectAll = document.getElementById('tech-select-all');
+                if (selectAll) {
+                    selectAll.onchange = () => {
+                        document.querySelectorAll('.tech-select').forEach(cb => cb.checked = selectAll.checked);
+                    };
+                }
+            } else {
+                // Show no data message
+                noData.style.display = 'block';
+            }
+        } catch (e) {
+            spinner.style.display = 'none';
+            console.error('Techs error:', e);
+        }
+    }
+
+    // Handle Actions (Approve/Reject Technician)
+    async function handleAction(id, action) {
+        const $t = translations[currentLang];
+        if (!action) return;
+        const actions = {approved:'Approve', pending:'Set Pending', rejected:'Reject'};
+        if (!confirm(($t.confirm_action_msg || 'Confirm action?') + ' ' + (actions[action] || action) + '?')) {
+            document.querySelector(`select[onchange*="handleAction(${id},"]`).value = '';
+            return;
+        }
+        
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action, user_id: id})
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                showToast(data.message || $t.action_completed || 'Action completed', 'success');
+                loadPendingTechnicians();
+                loadStats();
+            } else {
+                showToast(data.message || $t.action_failed || 'Action failed', 'error');
+            }
+        } catch (e) {
+            console.error('Action error:', e);
+            showToast($t.network_error || 'Network error', 'error');
+        }
+        // Reset all status selects to placeholder
+        document.querySelectorAll('.status-select').forEach(s => s.value = '');
+    }
+
+    async function bulkApproveTechnicians() {
+        const ids = getSelectedIds('.tech-select');
+        const $t = translations[currentLang];
+        if (!ids.length) return showToast($t.no_items_selected || 'No technicians selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_approve_technicians', user_ids:ids}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadPendingTechnicians(); loadStats(); }
+            else showToast(data.message || $t.action_failed || 'Failed', 'error');
+        } catch(e) { showToast($t.network_error || 'Network error', 'error'); }
+    }
+    async function bulkRejectTechnicians() {
+        const $t = translations[currentLang];
+        const ids = getSelectedIds('.tech-select');
+        if (!ids.length) return showToast($t.no_items_selected || 'No technicians selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_reject_technicians', user_ids:ids}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadPendingTechnicians(); loadStats(); }
+            else showToast(data.message || $t.action_failed || 'Failed', 'error');
+        } catch(e) { showToast($t.network_error || 'Network error', 'error'); }
+    }
+
+    // Load Settings function
+    function switchSettingsTab(tab) {
+        document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.settings-panel').forEach(p => p.style.display = 'none');
+        document.querySelector(`.settings-tab[data-tab="${tab}"]`).classList.add('active');
+        document.getElementById('settings-' + tab).style.display = 'block';
+    }
+
+    function togglePassword(id) {
+        const el = document.getElementById(id);
+        const icon = document.getElementById(id + '_icon');
+        if (el.type === 'password') {
+            el.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            el.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    function toggleMaintenanceMsg(val) {
+        const msg = document.getElementById('set_maintenance_message');
+        if (msg) msg.disabled = val !== '1';
+    }
+
+    // Load Profile
+    async function loadProfile() {
+        try {
+            const res = await fetch('../api/profile.php');
+            const data = await res.json();
+            if (data.success && data.profile) {
+                const p = data.profile;
+                const $t = translations[currentLang];
+                document.getElementById('pf_name').value = p.name || '';
+                document.getElementById('pf_email').value = p.email || '';
+                document.getElementById('pf_phone').value = p.phone || '';
+                document.getElementById('pf_role').value = $t[p.role + '_role'] || p.role;
+                document.getElementById('pf_bio').value = p.bio || '';
+                document.getElementById('pf_language').value = p.language || 'en';
+                document.getElementById('pf_avatar').value = p.avatar || '';
+                const d = new Date(p.created_at);
+                document.getElementById('pf_created').value = d.toLocaleDateString() + ' ' + d.toLocaleTimeString();
+                // Avatar preview
+                if (p.avatar) {
+                    const img = document.getElementById('pf-avatar-img');
+                    const ph = document.getElementById('pf-avatar-placeholder');
+                    img.src = p.avatar.startsWith('http') ? p.avatar : ('../' + p.avatar);
+                    img.style.display = 'block';
+                    ph.style.display = 'none';
+                }
+            }
+        } catch (e) {
+            console.error('Profile load error:', e);
+        }
+    }
+
+    function uploadProfileAvatar(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('pf-avatar-img').src = e.target.result;
+            document.getElementById('pf-avatar-img').style.display = 'block';
+            document.getElementById('pf-avatar-placeholder').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('action', 'upload_file');
+        fetch('../api/admin.php?action=upload_file', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(d => { if (d.success) document.getElementById('pf_avatar').value = d.url; })
+            .catch(() => {});
+    }
+
+    function removeProfileAvatar() {
+        document.getElementById('pf-avatar-img').src = '';
+        document.getElementById('pf-avatar-img').style.display = 'none';
+        document.getElementById('pf-avatar-placeholder').style.display = 'block';
+        document.getElementById('pf_avatar').value = '';
+    }
+
+    // Save Profile
+    document.addEventListener('DOMContentLoaded', () => {
+        const pf = document.getElementById('profile-form');
+        if (pf) {
+            pf.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const $t = translations[currentLang];
+                try {
+                    const body = {
+                        name: document.getElementById('pf_name').value,
+                        phone: document.getElementById('pf_phone').value,
+                        bio: document.getElementById('pf_bio').value,
+                        language: document.getElementById('pf_language').value,
+                        avatar: document.getElementById('pf_avatar').value
+                    };
+                    const res = await fetch('../api/profile.php', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(body)
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        showToast($t.profile_updated || 'Profile updated!', 'success');
+                        // Update sidebar name + refresh site settings
+                        document.querySelector('.sidebar-footer div:first-child div:first-child').textContent = body.name;
+                        if (typeof loadSiteSettings === 'function') loadSiteSettings();
+                    } else {
+                        showToast(data.message || $t.failed_to_update || 'Failed to update profile', 'error');
+                    }
+                } catch (e) {
+                    showToast($t.network_error || 'Network error', 'error');
+                }
+            });
+        }
+
+        const pwf = document.getElementById('password-form');
+        if (pwf) {
+            pwf.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const $t = translations[currentLang];
+                const newPw = document.getElementById('pf_new_password').value;
+                const confirmPw = document.getElementById('pf_confirm_password').value;
+                if (newPw !== confirmPw) {
+                    showToast($t.passwords_dont_match || 'Passwords do not match', 'error');
+                    return;
+                }
+                try {
+                    const res = await fetch('../api/profile.php', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            action: 'change_password',
+                            current_password: document.getElementById('pf_current_password').value,
+                            new_password: newPw
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        showToast($t.password_changed || 'Password changed!', 'success');
+                        pwf.reset();
+                    } else {
+                        showToast(data.message || $t.failed_to_update || 'Failed to change password', 'error');
+                    }
+                } catch (e) {
+                    showToast($t.network_error || 'Network error', 'error');
+                }
+            });
+        }
+    });
+
+    function previewSettingsImage(input, type) {
+        const file = input.files[0];
+        if (!file) return;
+        // Show local preview immediately
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.getElementById(type + '-preview-img');
+            const placeholder = document.getElementById(type + '-placeholder');
+            img.src = e.target.result;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+        // Upload to server
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('action', 'upload_file');
+        fetch('../api/admin.php?action=upload_file', {
+            method: 'POST',
+            body: formData
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('set_' + type).value = data.url;
+            } else {
+                showToast(data.message || 'Upload failed', 'error');
+            }
+        })
+        .catch(e => {
+            console.error('Upload error:', e);
+            showToast('Network error during upload', 'error');
+        });
+    }
+
+    function removeSettingsImage(type) {
+        const img = document.getElementById(type + '-preview-img');
+        const placeholder = document.getElementById(type + '-placeholder');
+        const hidden = document.getElementById('set_' + type);
+        const upload = document.getElementById('set_' + type + '_upload');
+        img.src = '';
+        img.style.display = 'none';
+        placeholder.style.display = 'block';
+        hidden.value = '';
+        if (upload) upload.value = '';
+    }
+
+    function populateSetting(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') {
+            el.checked = value === '1' || value === 'true' || value === true;
+        } else {
+            el.value = value !== null && value !== undefined ? value : '';
+        }
+    }
+
+    async function loadSettings() {
+        switchSettingsTab('general');
+        try {
+            const res = await fetch('../api/admin.php?action=get_settings');
+            const data = await res.json();
+            
+            if (data.success && data.settings) {
+                const s = data.settings;
+                populateSetting('set_company_name', s.company_name);
+                populateSetting('set_site_name', s.site_name);
+                populateSetting('set_site_desc', s.site_desc);
+                populateSetting('set_contact_email', s.contact_email);
+                populateSetting('set_contact_phone', s.contact_phone);
+                populateSetting('set_address', s.address);
+                populateSetting('set_timezone', s.timezone);
+                populateSetting('set_currency', s.currency);
+                populateSetting('set_default_lang', s.default_lang);
+                populateSetting('set_items_per_page', s.items_per_page);
+
+                // Branding
+                populateSetting('set_primary_color', s.primary_color);
+                populateSetting('set_primary_color_hex', s.primary_color);
+                populateSetting('set_secondary_color', s.secondary_color);
+                populateSetting('set_secondary_color_hex', s.secondary_color);
+
+                // Logo & Favicon preview
+                if (s.logo) {
+                    const img = document.getElementById('logo-preview-img');
+                    const ph = document.getElementById('logo-placeholder');
+                    img.src = s.logo.startsWith('http') ? s.logo : ('../' + s.logo);
+                    img.style.display = 'block';
+                    ph.style.display = 'none';
+                    document.getElementById('set_logo').value = s.logo;
+                }
+                if (s.favicon) {
+                    const img = document.getElementById('favicon-preview-img');
+                    const ph = document.getElementById('favicon-placeholder');
+                    img.src = s.favicon.startsWith('http') ? s.favicon : ('../' + s.favicon);
+                    img.style.display = 'block';
+                    ph.style.display = 'none';
+                    document.getElementById('set_favicon').value = s.favicon;
+                }
+
+                // Security
+                populateSetting('set_min_password_length', s.min_password_length);
+                populateSetting('set_session_timeout', s.session_timeout);
+                populateSetting('set_max_login_attempts', s.max_login_attempts);
+                populateSetting('set_registration_enabled', s.registration_enabled);
+                populateSetting('set_tech_auto_approve', s.tech_auto_approve);
+                populateSetting('set_enforce_email_verify', s.enforce_email_verify);
+
+                // Email
+                populateSetting('set_mail_driver', s.mail_driver);
+                populateSetting('set_mail_host', s.mail_host);
+                populateSetting('set_mail_port', s.mail_port);
+                populateSetting('set_mail_encryption', s.mail_encryption);
+                populateSetting('set_mail_username', s.mail_username);
+                populateSetting('set_mail_from_name', s.mail_from_name);
+                populateSetting('set_mail_from_email', s.mail_from_email);
+
+                // SEO
+                populateSetting('set_meta_keywords', s.meta_keywords);
+                populateSetting('set_ga_id', s.ga_id);
+                populateSetting('set_gtm_id', s.gtm_id);
+                populateSetting('set_fb_pixel', s.fb_pixel);
+                populateSetting('set_robots_txt', s.robots_txt);
+
+                // Maintenance
+                populateSetting('set_maintenance_mode', s.maintenance_mode);
+                populateSetting('set_maintenance_message', s.maintenance_message);
+                toggleMaintenanceMsg(s.maintenance_mode);
+            }
+        } catch (e) {
+            console.error('Settings error:', e);
+        }
+    }
+
+    // Sync color picker with hex input
+    document.addEventListener('DOMContentLoaded', () => {
+        const syncColor = (pickerId, hexId) => {
+            const picker = document.getElementById(pickerId);
+            const hex = document.getElementById(hexId);
+            if (picker && hex) {
+                picker.addEventListener('input', () => { hex.value = picker.value; });
+                hex.addEventListener('input', () => {
+                    if (/^#[0-9a-f]{6}$/i.test(hex.value)) picker.value = hex.value;
+                });
+            }
+        };
+        syncColor('set_primary_color', 'set_primary_color_hex');
+        syncColor('set_secondary_color', 'set_secondary_color_hex');
+    });
+
+    // Save Settings
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const settings = {
+            company_name: document.getElementById('set_company_name').value,
+            site_name: document.getElementById('set_site_name').value,
+            site_desc: document.getElementById('set_site_desc').value,
+            contact_email: document.getElementById('set_contact_email').value,
+            contact_phone: document.getElementById('set_contact_phone').value,
+            address: document.getElementById('set_address').value,
+            timezone: document.getElementById('set_timezone').value,
+            currency: document.getElementById('set_currency').value,
+            default_lang: document.getElementById('set_default_lang').value,
+            items_per_page: document.getElementById('set_items_per_page').value,
+
+            primary_color: document.getElementById('set_primary_color_hex').value,
+            secondary_color: document.getElementById('set_secondary_color_hex').value,
+            logo: document.getElementById('set_logo').value,
+            favicon: document.getElementById('set_favicon').value,
+
+            min_password_length: document.getElementById('set_min_password_length').value,
+            session_timeout: document.getElementById('set_session_timeout').value,
+            max_login_attempts: document.getElementById('set_max_login_attempts').value,
+            registration_enabled: document.getElementById('set_registration_enabled').value,
+            tech_auto_approve: document.getElementById('set_tech_auto_approve').value,
+            enforce_email_verify: document.getElementById('set_enforce_email_verify').value,
+
+            mail_driver: document.getElementById('set_mail_driver').value,
+            mail_host: document.getElementById('set_mail_host').value,
+            mail_port: document.getElementById('set_mail_port').value,
+            mail_encryption: document.getElementById('set_mail_encryption').value,
+            mail_username: document.getElementById('set_mail_username').value,
+            mail_password: document.getElementById('set_mail_password').value,
+            mail_from_name: document.getElementById('set_mail_from_name').value,
+            mail_from_email: document.getElementById('set_mail_from_email').value,
+
+            meta_keywords: document.getElementById('set_meta_keywords').value,
+            ga_id: document.getElementById('set_ga_id').value,
+            gtm_id: document.getElementById('set_gtm_id').value,
+            fb_pixel: document.getElementById('set_fb_pixel').value,
+            robots_txt: document.getElementById('set_robots_txt').value,
+
+            maintenance_mode: document.getElementById('set_maintenance_mode').value,
+            maintenance_message: document.getElementById('set_maintenance_message').value
+        };
+
+        const $t = translations[currentLang];
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action: 'save_settings', settings})
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast($t.settings_saved_toast || 'Settings saved!', 'success');
+                // Update site settings on the frontend
+                if (typeof loadSiteSettings === 'function') loadSiteSettings();
+            } else {
+                showToast($t.failed_save_settings || 'Failed to save settings.', 'error');
+            }
+        } catch (e) {
+            console.error('Save settings error:', e);
+            showToast($t.network_error || 'Network error', 'error');
+        }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        loadStats();
+        loadUsers();
+        loadRequests();
+        loadActivityLog();
+        setInterval(loadActivityLog, 30000);
+        
+        // Initialize FAB visibility on first load
+        const fab = document.querySelector('.fab-actions');
+        if (fab) {
+            // Default hide unless settings section is active
+            const settingsActive = document.getElementById('section-settings').classList.contains('active');
+            fab.classList.toggle('is-hidden', !settingsActive);
+            if (settingsActive) setupFabObserver();
+        }
+        
+        // Re-render dynamic content on language change
+        document.addEventListener('languageChanged', (e) => {
+            const activeSection = document.querySelector('.content-section.active');
+            if (activeSection) {
+                const sectionId = activeSection.id.replace('section-', '');
+                updatePageTitle(sectionId);
+                if (sectionId === 'technicians') loadPendingTechnicians();
+                if (sectionId === 'dashboard') loadStats();
+                if (sectionId === 'users') loadUsers();
+                if (sectionId === 'requests') loadRequests();
+                if (sectionId === 'activity') loadActivityLogFull();
+            }
+        });
+
+        function updatePageTitle(sectionId) {
+            const t = translations[currentLang];
+            const titles = {
+                'dashboard': t.admin_menu_dashboard || 'Dashboard',
+                'technicians': t.admin_menu_technicians || 'Technicians',
+                'settings': t.admin_menu_settings || 'Settings',
+                'users': t.admin_menu_users || 'Users',
+                'requests': t.admin_menu_requests || 'Requests',
+                'activity': t.admin_menu_activity || 'Activity Log'
+            };
+            document.getElementById('page-title').textContent = titles[sectionId] || t.admin_menu_dashboard || 'Dashboard';
+        }
+        
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', () => {
+             fetch('../api/auth.php?action=logout', { method: 'POST' })
+                .finally(() => {
+                    localStorage.removeItem('user');
+                    window.location.href = '../index.html';
+                });
+        });
+    });
+
+    // Intersection observer to auto-hide FAB when built-in Save is visible
+    function setupFabObserver() {
+        try {
+            const actions = document.querySelector('.settings-actions');
+            const fab = document.querySelector('.fab-actions');
+            if (!actions || !fab) return;
+            if (window.fabObserver) window.fabObserver.disconnect();
+            window.fabObserver = new IntersectionObserver((entries) => {
+                const entry = entries[0];
+                if (entry && entry.isIntersecting) {
+                    fab.classList.add('is-hidden');
+                } else {
+                    fab.classList.remove('is-hidden');
+                }
+            }, { root: null, threshold: 0.01 });
+            window.fabObserver.observe(actions);
+        } catch (e) {
+            // Fallback: keep FAB visible
+            const fab = document.querySelector('.fab-actions');
+            if (fab) fab.classList.remove('is-hidden');
+        }
+    }
+    // Load Users
+    async function loadUsers() {
+        const list = document.getElementById('users-list');
+        const empty = document.getElementById('users-empty');
+        const spinner = document.getElementById('users-loading');
+        const searchInput = document.getElementById('user-search');
+        const selectAll = document.getElementById('users-select-all');
+        list.innerHTML = '';
+        empty.style.display = 'none';
+        spinner.style.display = 'block';
+        try {
+            const res = await fetch('../api/admin.php?action=list_users');
+            const data = await res.json();
+            spinner.style.display = 'none';
+            if (data.success && data.users.length) {
+                const users = data.users;
+                function render(rows) {
+                    list.innerHTML = '';
+                    rows.forEach(u => {
+                        const t2 = translations[currentLang];
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid var(--border-color)';
+                        tr.innerHTML = `
+                            <td style="padding: 15px 24px;"><input class="users-select" type="checkbox" value="${u.id}"></td>
+                            <td style="padding: 15px 24px;">
+                                <div style="font-weight: 600; color: var(--primary-color);">${u.name}</div>
+                                <div style="font-size: 0.85rem; color: var(--text-light);">${u.email}</div>
+                            </td>
+                            <td style="padding: 15px 24px;">${u.email}</td>
+                            <td style="padding: 15px 24px;">
+                                <span class="badge" style="background:${u.is_active? '#ecfdf5':'#fef2f2'}; color:${u.is_active? '#065f46':'#7f1d1d'};">
+                                    ${u.is_active ? (t2.active || 'Active') : (t2.inactive || 'Inactive')}
+                                </span>
+                            </td>
+                            <td style="padding: 15px 24px;">
+                                <select data-id="${u.id}" class="role-select" style="padding:8px; border:1px solid var(--border-color); border-radius:6px;" ${user.role !== 'admin' ? 'disabled' : ''}>
+                                    <option value="customer" ${u.role==='customer'?'selected':''}>${t2.customer_role || 'Customer'}</option>
+                                    <option value="technician" ${u.role==='technician'?'selected':''}>${t2.technician_role || 'Technician'}</option>
+                                    <option value="sub_admin" ${u.role==='sub_admin'?'selected':''}>${t2.sub_admin_role || 'Sub Admin'}</option>
+                                    <option value="admin" ${u.role==='admin'?'selected':''}>${t2.admin_role || 'Admin'}</option>
+                                </select>
+                            </td>
+                            <td style="padding: 15px 24px; text-align: right;">
+                                <button class="btn btn-sm btn-primary super-admin-only" onclick="updateUserRole(${u.id})" title="${t2.save_changes || 'Save'}"><i class="fas fa-save"></i></button>
+                                <button class="btn btn-sm btn-outline super-admin-only" onclick="toggleUserActive(${u.id}, ${u.is_active?0:1})" title="${t2.deactivate || 'Toggle active'}"><i class="fas ${u.is_active?'fa-user-slash':'fa-user-check'}"></i></button>
+                                <button class="btn btn-sm btn-text" onclick="openUserRequests(${u.id})" title="${t2.view_requests_btn || 'View requests'}"><i class="fas fa-list"></i></button>
+                                <button class="btn btn-sm btn-text super-admin-only" onclick="deleteUser(${u.id})" title="${t2.delete || 'Delete'}" style="color:#ef4444;"><i class="fas fa-trash"></i></button>
+                            </td>
+                        `;
+                        list.appendChild(tr);
+                    });
+                }
+                render(users);
+                if (searchInput) {
+                    searchInput.oninput = () => {
+                        const q = searchInput.value.toLowerCase();
+                        const filtered = users.filter(u =>
+                            (u.name||'').toLowerCase().includes(q) ||
+                            (u.email||'').toLowerCase().includes(q) ||
+                            (u.role||'').toLowerCase().includes(q)
+                        );
+                        render(filtered);
+                        empty.style.display = filtered.length ? 'none' : 'table-row-group';
+                    };
+                }
+                if (selectAll) {
+                    selectAll.onchange = () => {
+                        document.querySelectorAll('.users-select').forEach(cb => cb.checked = selectAll.checked);
+                    };
+                }
+            } else {
+                empty.style.display = 'table-row-group';
+            }
+        } catch (e) {
+            spinner.style.display = 'none';
+            const $t = translations[currentLang];
+            showToast(($t.failed_to_load || 'Failed to load') + ' users', 'error');
+        }
+    }
+
+    // Update User Role
+    async function updateUserRole(id) {
+        const select = document.querySelector(`.role-select[data-id="${id}"]`);
+        if (!select) return;
+        const role = select.value;
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'update_user_role', user_id:id, role})
+            });
+            const data = await res.json();
+            const $t = translations[currentLang];
+            if (data.success) {
+                showToast($t.user_role_updated_msg || 'User role updated', 'success');
+                loadUsers();
+            } else {
+                showToast(data.message || $t.failed_to_update || 'Failed to update role', 'error');
+            }
+        } catch (e) {
+            showToast($t.network_error || 'Network error', 'error');
+        }
+    }
+
+    // Toggle user active
+    async function toggleUserActive(id, isActive) {
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'toggle_user_active', user_id:id, is_active:isActive})
+            });
+            const data = await res.json();
+            const $t = translations[currentLang];
+            if (data.success) {
+                showToast(data.message, 'success');
+                loadUsers();
+            } else {
+                showToast(data.message || $t.failed_to_update || 'Failed to update user', 'error');
+            }
+        } catch (e) {
+            showToast($t.network_error || 'Network error', 'error');
+        }
+    }
+
+    // Delete user
+    async function deleteUser(id) {
+        const $t = translations[currentLang];
+        if (!confirm($t.confirm_delete_user || 'Are you sure you want to delete this user? This action cannot be undone.')) return;
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'delete_user', user_id:id})
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message || 'User deleted', 'success');
+                loadUsers();
+            } else {
+                showToast(data.message || $t.failed_to_update || 'Failed to delete user', 'error');
+            }
+        } catch (e) {
+            showToast($t.network_error || 'Network error', 'error');
+        }
+    }
+
+    // Requests
+    function openUserRequests(userId) {
+        showSection('requests', document.querySelectorAll('.menu-item')[3]);
+        loadRequests(userId);
+    }
+
+    async function loadRequests(userId = 0) {
+        const list = document.getElementById('req-list');
+        const empty = document.getElementById('req-empty');
+        const spinner = document.getElementById('req-loading');
+        const searchInput = document.getElementById('req-search');
+        const selectAll = document.getElementById('req-select-all');
+        list.innerHTML = '';
+        empty.style.display = 'none';
+        spinner.style.display = 'block';
+        try {
+            const url = userId ? `../api/admin.php?action=list_requests&user_id=${userId}` : '../api/admin.php?action=list_requests';
+            const res = await fetch(url);
+            const data = await res.json();
+            spinner.style.display = 'none';
+            if (data.success && data.requests.length) {
+                const requests = data.requests;
+                function render(rows) {
+                    list.innerHTML = '';
+                    rows.forEach(r => {
+                        const t3 = translations[currentLang];
+                        const statusKey3 = 'status_' + r.status;
+                        const statusText3 = t3[statusKey3] || r.status || '-';
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid var(--border-color)';
+                        tr.innerHTML = `
+                            <td style="padding: 15px 24px;"><input class="req-select" type="checkbox" value="${r.id}"></td>
+                            <td style="padding: 15px 24px;">${r.user_name || r.user_id}</td>
+                            <td style="padding: 15px 24px;">${r.technician_name || r.technician_id || '-'}</td>
+                            <td style="padding: 15px 24px;">${r.service_type || r.category || '-'}</td>
+                            <td style="padding: 15px 24px;">
+                                <span class="badge" style="background:#eef2ff; color:#1e40af;">${statusText3}</span>
+                            </td>
+                            <td style="padding: 15px 24px;">${r.created_at || '-'}</td>
+                            <td style="padding: 15px 24px; text-align: right;">
+                                <button class="btn btn-sm btn-outline super-admin-only" onclick="updateRequestStatus(${r.id}, 'approved')" title="${t3.approve_btn || 'Approve'}"><i class="fas fa-check"></i></button>
+                                <button class="btn btn-sm btn-outline super-admin-only" onclick="updateRequestStatus(${r.id}, 'completed')" title="${t3.complete_btn || 'Complete'}"><i class="fas fa-check-double"></i></button>
+                                <button class="btn btn-sm btn-outline super-admin-only" onclick="updateRequestStatus(${r.id}, 'cancelled')" title="${t3.cancel_btn || 'Cancel'}"><i class="fas fa-times"></i></button>
+                            </td>
+                        `;
+                        list.appendChild(tr);
+                    });
+                }
+                render(requests);
+                if (searchInput) {
+                    searchInput.oninput = () => {
+                        const q = searchInput.value.toLowerCase();
+                        const filtered = requests.filter(r =>
+                            (r.user_name||'').toLowerCase().includes(q) ||
+                            (r.technician_name||'').toLowerCase().includes(q) ||
+                            ((r.service_type||r.category||'')).toLowerCase().includes(q) ||
+                            (r.status||'').toLowerCase().includes(q)
+                        );
+                        render(filtered);
+                        empty.style.display = filtered.length ? 'none' : 'table-row-group';
+                    };
+                }
+                if (selectAll) {
+                    selectAll.onchange = () => {
+                        document.querySelectorAll('.req-select').forEach(cb => cb.checked = selectAll.checked);
+                    };
+                }
+            } else {
+                empty.style.display = 'table-row-group';
+            }
+        } catch (e) {
+            spinner.style.display = 'none';
+            const $t = translations[currentLang];
+            showToast(($t.failed_to_load || 'Failed to load') + ' requests', 'error');
+        }
+    }
+
+    // Update Request Status
+    async function updateRequestStatus(id, status) {
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'update_request_status', request_id:id, status})
+            });
+            const data = await res.json();
+            const $t = translations[currentLang];
+            if (data.success) {
+                showToast(data.message, 'success');
+                loadRequests();
+                loadStats();
+            } else {
+                showToast(data.message || $t.failed_to_update || 'Failed to update request', 'error');
+            }
+        } catch (e) {
+            showToast($t.network_error || 'Network error', 'error');
+        }
+    }
+
+    // Export CSV helpers
+    function toCSV(rows, headers) {
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const head = headers.map(h => esc(h.label)).join(',');
+        const body = rows.map(r => headers.map(h => esc(r[h.key])).join(',')).join('\n');
+        return head + '\n' + body;
+    }
+    function downloadCSV(content, filename) {
+        const blob = new Blob([content], {type: 'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function exportUsersCSV() {
+        const rows = [];
+        document.querySelectorAll('#users-list tr').forEach(tr => {
+            const tds = tr.querySelectorAll('td');
+            rows.push({
+                name: tds[0]?.querySelector('div')?.textContent || '',
+                email: tds[1]?.textContent || '',
+                active: tr.querySelector('.badge')?.textContent || '',
+                role: tr.querySelector('.role-select')?.value || ''
+            });
+        });
+        const csv = toCSV(rows, [
+            {label:'Name', key:'name'},
+            {label:'Email', key:'email'},
+            {label:'Active', key:'active'},
+            {label:'Role', key:'role'},
+        ]);
+        downloadCSV(csv, 'users.csv');
+    }
+    function getSelectedIds(selector) {
+        const ids = [];
+        document.querySelectorAll(selector).forEach(cb => { if (cb.checked) ids.push(parseInt(cb.value, 10)); });
+        return ids;
+    }
+    async function activateSelectedUsers() {
+        const ids = getSelectedIds('.users-select');
+        const $t = translations[currentLang];
+        if (!ids.length) return showToast($t.no_items_selected || 'No users selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_user_active', user_ids:ids, is_active:1}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadUsers(); }
+            else showToast(data.message || $t.action_failed || 'Failed', 'error');
+        } catch(e) { showToast($t.network_error || 'Network error', 'error'); }
+    }
+    async function deactivateSelectedUsers() {
+        const $t = translations[currentLang];
+        const ids = getSelectedIds('.users-select');
+        if (!ids.length) return showToast($t.no_items_selected || 'No users selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_user_active', user_ids:ids, is_active:0}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadUsers(); }
+            else showToast(data.message || $t.action_failed || 'Failed', 'error');
+        } catch(e) { showToast($t.network_error || 'Network error', 'error'); }
+    }
+    async function deleteSelectedUsers() {
+        const $t = translations[currentLang];
+        const ids = getSelectedIds('.users-select');
+        if (!ids.length) return showToast($t.no_items_selected || 'No users selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_delete_users', user_ids:ids}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadUsers(); }
+            else showToast(data.message || $t.action_failed || 'Failed', 'error');
+        } catch(e) { showToast($t.network_error || 'Network error', 'error'); }
+    }
+    document.getElementById('users-csv-input').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            const text = reader.result;
+            const lines = text.split(/\r?\n/).filter(l => l.trim().length);
+            if (!lines.length) return;
+            const header = lines[0].split(',').map(h => h.trim().toLowerCase());
+            const idxName = header.indexOf('name');
+            const idxEmail = header.indexOf('email');
+            const idxRole = header.indexOf('role');
+            const users = [];
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(',').map(c => c.trim());
+                const name = idxName >= 0 ? cols[idxName] : '';
+                const email = idxEmail >= 0 ? cols[idxEmail] : '';
+                const role = idxRole >= 0 ? cols[idxRole] : 'customer';
+                if (email) users.push({name, email, role});
+            }
+            const $t = translations[currentLang];
+            fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'import_users', users}) })
+                .then(r => r.json()).then(data => {
+                    if (data.success) { showToast(data.message || $t.import_success || 'Import successful', 'success'); loadUsers(); }
+                    else showToast(data.message || $t.failed_to_import || 'Failed to import', 'error');
+                }).catch(() => showToast($t.network_error || 'Network error', 'error'));
+        };
+        reader.readAsText(file);
+        this.value = '';
+    });
+    function exportRequestsCSV() {
+        const rows = [];
+        document.querySelectorAll('#req-list tr').forEach(tr => {
+            const tds = tr.querySelectorAll('td');
+            rows.push({
+                user: tds[0]?.textContent || '',
+                technician: tds[1]?.textContent || '',
+                type: tds[2]?.textContent || '',
+                status: tds[3]?.querySelector('.badge')?.textContent || '',
+                date: tds[4]?.textContent || ''
+            });
+        });
+        const csv = toCSV(rows, [
+            {label:'User', key:'user'},
+            {label:'Technician', key:'technician'},
+            {label:'Type', key:'type'},
+            {label:'Status', key:'status'},
+            {label:'Date', key:'date'},
+        ]);
+        downloadCSV(csv, 'requests.csv');
+    }
+    async function approveSelectedRequests() {
+        const ids = getSelectedIds('.req-select');
+        const $t = translations[currentLang];
+        if (!ids.length) return showToast($t.no_items_selected || 'No requests selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_request_status', request_ids:ids, status:'approved'}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadRequests(); loadStats(); }
+            else showToast(data.message || $t.action_failed || 'Failed', 'error');
+        } catch(e) { showToast($t.network_error || 'Network error', 'error'); }
+    }
+    async function completeSelectedRequests() {
+        const $t = translations[currentLang];
+        const ids = getSelectedIds('.req-select');
+        if (!ids.length) return showToast($t.no_items_selected || 'No requests selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_request_status', request_ids:ids, status:'completed'}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadRequests(); loadStats(); }
+            else showToast(data.message || $t.action_failed || 'Failed', 'error');
+        } catch(e) { showToast($t.network_error || 'Network error', 'error'); }
+    }
+    async function cancelSelectedRequests() {
+        const $t = translations[currentLang];
+        const ids = getSelectedIds('.req-select');
+        if (!ids.length) return showToast($t.no_items_selected || 'No requests selected', 'warning');
+        try {
+            const res = await fetch('../api/admin.php', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'bulk_update_request_status', request_ids:ids, status:'cancelled'}) });
+            const data = await res.json();
+            if (data.success) { showToast(data.message, 'success'); loadRequests(); loadStats(); }
+            else showToast(data.message || $t.action_failed || 'Failed', 'error');
+        } catch(e) { showToast($t.network_error || 'Network error', 'error'); }
+    }
+
+    // Add User Modal
+    function showAddUserModal() {
+        const modal = document.getElementById('add-user-modal');
+        modal.style.display = 'flex';
+        document.getElementById('add-user-name').value = '';
+        document.getElementById('add-user-email').value = '';
+        document.getElementById('add-user-password').value = '';
+        document.getElementById('add-user-role').value = 'customer';
+        document.getElementById('add-user-name').focus();
+    }
+    function closeAddUserModal() {
+        document.getElementById('add-user-modal').style.display = 'none';
+    }
+    async function createUser() {
+        const name = document.getElementById('add-user-name').value.trim();
+        const email = document.getElementById('add-user-email').value.trim();
+        const password = document.getElementById('add-user-password').value;
+        const role = document.getElementById('add-user-role').value;
+        const $t = translations[currentLang];
+
+        if (!name || !email || !password) {
+            return showToast($t.all_fields_required || 'All fields are required', 'warning');
+        }
+        if (password.length < 6) {
+            return showToast($t.password_too_short || 'Password must be at least 6 characters', 'warning');
+        }
+        try {
+            const res = await fetch('../api/admin.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'create_user', name, email, password, role})
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message || ($t.user_created || 'User created'), 'success');
+                closeAddUserModal();
+                loadUsers();
+            } else {
+                showToast(data.message || ($t.action_failed || 'Failed to create user'), 'error');
+            }
+        } catch(e) {
+            showToast($t.network_error || 'Network error', 'error');
+        }
+    }
+
+    // Hide sensitive actions for sub_admin
+    if (user.role === 'sub_admin') {
+        document.querySelectorAll('.super-admin-only').forEach(el => el.style.display = 'none');
+    }
+
+    // Load Activity Log (dashboard - last 10)
+    async function loadActivityLog() {
+        const list = document.getElementById('activity-list');
+        const noData = document.getElementById('activity-no-data');
+        const spinner = document.getElementById('activity-loading');
+        const searchInput = document.getElementById('activity-search');
+        list.innerHTML = '';
+        noData.style.display = 'none';
+        spinner.style.display = 'block';
+
+        try {
+            const res = await fetch('../api/admin.php?action=activity_log&limit=10');
+            const data = await res.json();
+            spinner.style.display = 'none';
+
+            if (data.success && data.logs.length) {
+                const logs = data.logs;
+                function render(rows) {
+                    list.innerHTML = '';
+                    rows.forEach(log => {
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid var(--border-color)';
+                        const date = new Date(log.created_at).toLocaleString();
+                        tr.innerHTML = `
+                            <td style="padding: 12px 24px;"><strong>${log.user_name}</strong></td>
+                            <td style="padding: 12px 24px;"><span class="badge" style="background:#eef2ff;color:#1e40af;">${log.action}</span></td>
+                            <td style="padding: 12px 24px;color:var(--text-secondary);">${log.description || '-'}</td>
+                            <td style="padding: 12px 24px;font-size:0.85rem;color:var(--text-light);">${log.ip_address}</td>
+                            <td style="padding: 12px 24px;font-size:0.85rem;color:var(--text-light);">${date}</td>
+                        `;
+                        list.appendChild(tr);
+                    });
+                }
+                render(logs);
+
+                if (searchInput) {
+                    searchInput.oninput = () => {
+                        const q = searchInput.value.toLowerCase();
+                        const filtered = logs.filter(l =>
+                            (l.user_name||'').toLowerCase().includes(q) ||
+                            (l.action||'').toLowerCase().includes(q) ||
+                            (l.description||'').toLowerCase().includes(q) ||
+                            (l.ip_address||'').toLowerCase().includes(q)
+                        );
+                        render(filtered);
+                        noData.style.display = filtered.length ? 'none' : 'block';
+                    };
+                }
+            } else {
+                noData.style.display = 'block';
+            }
+        } catch (e) {
+            spinner.style.display = 'none';
+            console.error('Activity log error:', e);
+        }
+    }
+
+    // Load Full Activity Log
+    async function loadActivityLogFull() {
+        const list = document.getElementById('activity-log-list');
+        const noData = document.getElementById('activity-log-no-data');
+        const spinner = document.getElementById('activity-log-loading');
+        const searchInput = document.getElementById('activity-log-search');
+        const limitSelect = document.getElementById('activity-limit');
+        list.innerHTML = '';
+        noData.style.display = 'none';
+        spinner.style.display = 'block';
+
+        try {
+            const limit = limitSelect ? limitSelect.value : 50;
+            const res = await fetch(`../api/admin.php?action=activity_log&limit=${limit}`);
+            const data = await res.json();
+            spinner.style.display = 'none';
+
+            if (data.success && data.logs.length) {
+                const logs = data.logs;
+                function render(rows) {
+                    list.innerHTML = '';
+                    rows.forEach(log => {
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid var(--border-color)';
+                        const date = new Date(log.created_at).toLocaleString();
+                        tr.innerHTML = `
+                            <td style="padding: 12px 24px;"><strong>${log.user_name}</strong></td>
+                            <td style="padding: 12px 24px;"><span class="badge" style="background:#eef2ff;color:#1e40af;">${log.action}</span></td>
+                            <td style="padding: 12px 24px;color:var(--text-secondary);">${log.description || '-'}</td>
+                            <td style="padding: 12px 24px;font-size:0.85rem;color:var(--text-light);">${log.ip_address}</td>
+                            <td style="padding: 12px 24px;font-size:0.85rem;color:var(--text-light);">${date}</td>
+                        `;
+                        list.appendChild(tr);
+                    });
+                }
+                render(logs);
+
+                if (searchInput) {
+                    searchInput.oninput = () => {
+                        const q = searchInput.value.toLowerCase();
+                        const filtered = logs.filter(l =>
+                            (l.user_name||'').toLowerCase().includes(q) ||
+                            (l.action||'').toLowerCase().includes(q) ||
+                            (l.description||'').toLowerCase().includes(q) ||
+                            (l.ip_address||'').toLowerCase().includes(q)
+                        );
+                        render(filtered);
+                        noData.style.display = filtered.length ? 'none' : 'block';
+                    };
+                }
+            } else {
+                noData.style.display = 'block';
+            }
+        } catch (e) {
+            spinner.style.display = 'none';
+            console.error('Activity log error:', e);
+        }
+    }
+
+</script>
+</body>
+</html>
+

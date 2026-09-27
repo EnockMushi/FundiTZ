@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find Technician | FUNDI TZ</title>
+  <meta name="description" content="Find verified technicians in Tanzania. Browse our list of professional electricians, plumbers, carpenters, and more.">
+  <meta name="keywords" content="fundi, technician, Tanzania, Dar es Salaam, electrician, plumber, carpenter, repair">
+  <meta name="author" content="FUNDI TZ">
+  <meta property="og:title" content="Find Technician | FUNDI TZ">
+  <meta property="og:description" content="Browse verified technicians in Tanzania for all your repair and maintenance needs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/technicians.html">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <!-- Google Fonts: Inter for professional typography -->
+  
+  
+  
+  
+  <!-- FontAwesome Icons for UI elements -->
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  
+  <!-- Main Stylesheet with professional design system -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  
+  <style>
+    :root { --accent-alpha: rgba(59, 130, 246, 0.1); }
+    .hero-search {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+      padding: 80px 0;
+      color: var(--bg-surface);
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    .hero-search p { opacity: 0.8; }
+    .search-wrapper {
+      max-width: 600px;
+      margin: 30px auto 0;
+    }
+    .search-container {
+      background: var(--bg-surface);
+      padding: 10px;
+      border-radius: 50px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      transition: var(--transition);
+    }
+    .search-container:focus-within {
+      box-shadow: 0 0 0 3px var(--accent-color), var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+    .search-input {
+      border: none;
+      padding: 15px 25px;
+      flex: 1;
+      border-radius: 50px;
+      font-size: 1rem;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+    }
+    .search-input::placeholder { color: var(--text-light); }
+    .search-btn {
+      background: var(--accent-color);
+      color: var(--bg-surface);
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .search-btn:hover { background: var(--accent-hover); transform: scale(1.05); }
+    .search-hint {
+      color: var(--bg-surface);
+      opacity: 0.5;
+      font-size: 0.8rem;
+      margin-top: 12px;
+    }
+    .search-hint kbd {
+      background: rgba(255,255,255,0.15);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .filter-chip {
+      padding: 8px 18px;
+      border-radius: 50px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: var(--transition-fast);
+      font-family: var(--font-main);
+    }
+    .filter-chip:hover { border-color: var(--accent-color); color: var(--accent-color); }
+    .filter-chip.active {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      color: var(--bg-surface);
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .results-count { color: var(--text-secondary); font-size: 0.95rem; }
+    .results-count strong { color: var(--text-main); }
+
+    .tech-card {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .tech-card.visible { opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { display: flex; opacity: 1; }
+    .modal-content {
+      background: var(--bg-surface);
+      border-radius: var(--border-radius-lg);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 30px;
+      position: relative;
+      box-shadow: var(--shadow-xl);
+      transform: scale(0.95) translateY(10px);
+      transition: transform 0.3s ease;
+    }
+    .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+    .modal-close {
+      position: absolute;
+      top: 15px; right: 20px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-light);
+      background: none;
+      border: none;
+      transition: var(--transition-fast);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { color: var(--text-main); background: var(--bg-surface-alt); }
+
+    .review-item {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .review-item:last-child { border-bottom: none; }
+    .review-stars { color: var(--secondary-color); margin-bottom: 5px; }
+    .review-customer { font-weight: 600; color: var(--text-main); }
+    .review-date { font-size: 0.8rem; color: var(--text-light); }
+    .review-comment { color: var(--text-secondary); margin-top: 5px; font-size: 0.9rem; }
+
+    .review-form { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color); }
+    .star-input { display: flex; gap: 4px; margin: 10px 0; }
+    .star-input i {
+      font-size: 1.8rem; color: var(--border-color); cursor: pointer;
+      transition: color 0.2s, transform 0.15s;
+    }
+    .star-input i:hover { transform: scale(1.15); }
+    .star-input i.active { color: var(--secondary-color); }
+
+    .no-results-icon { font-size: 4rem; color: var(--text-light); margin-bottom: 20px; }
+    .section-loading { position: relative; }
+    .section-loading .tech-grid { opacity: 0.4; pointer-events: none; transition: opacity 0.2s; }
+    .loading-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      z-index: 5; min-height: 200px;
+    }
+    .loading-overlay .spinner {
+      width: 40px; height: 40px; border: 4px solid var(--border-color); border-top-color: var(--accent-color);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a href="index.html" class="logo">
+      <i class="fas fa-tools"></i> <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="index.html" data-i18n="home">Home</a>
+      <a href="technicians.html" class="active" data-i18n="find_technician">Find Technicians</a>
+      
+      <!-- Language Toggle -->
+      <button id="lang-toggle-btn" class="btn btn-sm btn-secondary">
+        <i class="fas fa-globe"></i> English
+      </button>
+
+      <!-- Auth Links (Dynamic) -->
+      <div id="auth-buttons" class="d-flex items-center gap-lg">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+    
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Search Section -->
+<section class="hero-search fade-in-up">
+    <div class="container">
+        <h1 data-i18n="find_expert_title" style="font-size: 2.5rem; margin-bottom: 15px;">Find Your Expert</h1>
+        <p data-i18n="find_expert_subtitle" style="font-size: 1.1rem; max-width: 600px; margin: 0 auto;">Connect with verified technicians for all your home repair and maintenance needs.</p>
+        
+        <div class="search-wrapper">
+            <div class="search-container" id="search-container">
+                <input id="search-input" class="search-input" data-i18n="search_placeholder" placeholder="Search for plumbers, electricians, carpenters...">
+                <button class="search-btn" id="search-btn" aria-label="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <div class="filter-chips" id="filter-chips">
+                <button class="filter-chip active" data-category="all">All</button>
+            </div>
+            <div class="search-hint"><kbd>Ctrl</kbd> + <kbd>/</kbd> <span data-i18n="search_shortcut">to search</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- Technicians Section -->
+<section class="section section-loading" id="tech-section">
+  <div class="container" style="position:relative;">
+    <div class="results-header" id="results-header" style="display:none;">
+        <div class="results-count" id="results-count">Showing <strong id="count-num">0</strong> technicians</div>
+    </div>
+
+    <div id="tech-grid" class="tech-grid" style="min-height:400px;"></div>
+
+    <div class="loading-overlay" id="loading-overlay" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+    
+    <div id="no-results" style="text-align: center; padding: 60px; display: none;">
+        <div class="no-results-icon"><i class="fas fa-search"></i></div>
+        <h3 style="color: var(--text-muted);" data-i18n="no_results_title">No technicians found</h3>
+        <p style="color: var(--text-light);" data-i18n="no_results_desc">Try adjusting your search terms or browse all categories.</p>
+        <a href="technicians.html" class="btn btn-outline" style="margin-top: 20px;" data-i18n="view_all_techs">View All Technicians</a>
+    </div>
+  </div>
+</section>
+
+<!-- Technician Detail Modal -->
+<div id="tech-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeTechModal()">&times;</button>
+        <div id="modal-body">
+            <div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin fa-3x"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        
+        <div class="social-links d-flex gap-sm" style="margin-top: 20px;">
+          <a href="https://facebook.com/funditz"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="https://twitter.com/funditz"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="https://instagram.com/funditz"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="https://linkedin.com/company/funditz"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+          <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+          <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+    let currentCategory = 'all';
+    let searchTimeout = null;
+    let fetchCounter = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        try { fetchTechnicians(); } catch(e) { console.error('Initial fetch error:', e); setLoading(false); }
+        // Safety fallback: hide loading after 10s regardless
+        setTimeout(() => setLoading(false), 10000);
+        document.addEventListener('languageChanged', fetchTechnicians);
+
+        updateAuthUI();
+
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(fetchTechnicians, 300);
+        });
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); fetchTechnicians(); }
+        });
+        searchBtn.addEventListener('click', (e) => { e.preventDefault(); fetchTechnicians(); });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+                e.preventDefault();
+                searchInput.focus();
+            }
+        });
+    });
+
+    function setLoading(loading) {
+        const overlay = document.getElementById('loading-overlay');
+        const section = document.getElementById('tech-section');
+        if (loading) {
+            overlay.style.display = 'flex';
+            section.classList.add('section-loading');
+        } else {
+            overlay.style.display = 'none';
+            section.classList.remove('section-loading');
+        }
+    }
+
+    function initFilterChips(categories) {
+        const container = document.getElementById('filter-chips');
+        container.innerHTML = '<button class="filter-chip active" data-category="all" onclick="setCategory(\'all\')">' + (translations[currentLang].filter_all || 'All') + '</button>';
+        const seen = new Set();
+        categories.forEach(c => {
+            if (c && !seen.has(c)) {
+                seen.add(c);
+                const btn = document.createElement('button');
+                btn.className = 'filter-chip';
+                btn.dataset.category = c;
+                btn.textContent = c;
+                btn.onclick = () => setCategory(c);
+                container.appendChild(btn);
+            }
+        });
+    }
+
+    function setCategory(cat) {
+        currentCategory = cat;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.category === cat));
+        fetchTechnicians();
+    }
+
+    function fetchTechnicians() {
+        try {
+        const grid = document.getElementById('tech-grid');
+        const noResults = document.getElementById('no-results');
+        const resultsHeader = document.getElementById('results-header');
+        const t = translations[currentLang];
+        const myFetchId = ++fetchCounter;
+
+        const query = document.getElementById('search-input').value.trim();
+        const cat = currentCategory === 'all' ? '' : currentCategory;
+
+        noResults.style.display = 'none';
+        resultsHeader.style.display = 'none';
+        setLoading(true);
+
+        fetch(`api/technicians.php?action=list&q=${encodeURIComponent(query)}&category=${encodeURIComponent(cat)}`)
+            .then(r => r.json())
+            .then(data => {
+                if (myFetchId !== fetchCounter) return;
+                grid.innerHTML = '';
+                setLoading(false);
+
+                if (data.success && data.technicians.length > 0) {
+                    const categories = data.technicians.map(t => t.profession).filter(Boolean);
+                    initFilterChips(categories);
+                    document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.category === currentCategory));
+
+                    const n = data.technicians.length;
+                    document.getElementById('results-count').textContent = t.results_count_template ? t.results_count_template.replace('{n}', n) : 'Showing ' + n + ' technicians';
+                    resultsHeader.style.display = '';
+
+                    data.technicians.forEach((tech, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'tech-card';
+                        card.style.transitionDelay = `${index * 0.05}s`;
+
+                        const avatar = tech.photo || null;
+
+                        card.innerHTML = `
+                            <div class="tech-header">
+                                ${tech.status === 'approved' ? '<i class="fas fa-check-circle verified-badge" title="Verified"></i>' : tech.status === 'pending' ? '<i class="fas fa-clock pending-badge" title="Pending Verification"></i>' : ''}
+                                <div class="tech-avatar">
+                                    ${avatar ? `<img src="${avatar}" alt="${tech.name}">` : '<i class="fas fa-user"></i>'}
+                                </div>
+                            </div>
+                            <div class="tech-body">
+                                ${tech.status === 'pending' ? '<div class="pending-notice"><i class="fas fa-clock"></i> Pending Verification</div>' : ''}
+                                <div class="tech-professions">${typeof renderProfessions === 'function' ? renderProfessions(tech.profession) : tech.profession}</div>
+                                <h3 class="tech-name">${tech.name}</h3>
+                                <div class="tech-meta">
+                                    <span><i class="fas fa-map-marker-alt"></i> ${tech.location}</span>
+                                    <span><i class="fas fa-star" style="color: var(--secondary-color);"></i> ${tech.rating || t.new_label || 'New'}</span>
+                                </div>
+                                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                                    ${tech.experience} ${t.years_experience}
+                                </p>
+                            </div>
+                            <div class="tech-actions">
+                                <button onclick="openTechModal(${tech.id})" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-eye"></i> ${t.view || 'View'}
+                                </button>
+                                <a href="request_service.html?tech_id=${tech.id}" class="btn btn-primary btn-sm" style="text-align:center;">
+                                    ${t.request_service_btn}
+                                </a>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                card.classList.add('visible');
+                            });
+                        });
+                    });
+                } else {
+                    noResults.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                if (myFetchId !== fetchCounter) return;
+                console.error('Error:', error);
+                setLoading(false);
+                noResults.style.display = 'block';
+                noResults.querySelector('p').textContent = t.failed_load;
+            });
+        } catch(e) {
+            console.error('fetchTechnicians error:', e);
+            setLoading(false);
+        }
+    }
+
+    // --- Review Modal Functions ---
+    let selectedTechId = null;
+    let reviewRating = 0;
+
+    function openTechModal(techId) {
+        selectedTechId = techId;
+        const modal = document.getElementById('tech-modal');
+        modal.classList.add('active');
+        loadTechReviews(techId);
+    }
+
+    function closeTechModal() {
+        document.getElementById('tech-modal').classList.remove('active');
+        selectedTechId = null;
+        reviewRating = 0;
+    }
+
+    document.addEventListener('click', (e) => {
+        const modal = document.getElementById('tech-modal');
+        if (e.target === modal) closeTechModal();
+    });
+
+    function loadTechReviews(techId) {
+        const body = document.getElementById('modal-body');
+        const t = translations[currentLang];
+
+        Promise.all([
+            fetch(`api/technicians.php?action=get&id=${techId}`).then(r => r.json()),
+            fetch(`api/reviews.php?action=list&technician_id=${techId}`).then(r => r.json())
+        ]).then(([techData, reviewData]) => {
+            if (!techData.success) {
+                body.innerHTML = `<p style="text-align:center;padding:40px;color:var(--text-light)">${t.error_occurred}</p>`;
+                return;
+            }
+            const tech = techData.technician;
+            const avg = reviewData.average_rating || 0;
+            const total = reviewData.total_reviews || 0;
+            const reviews = reviewData.reviews || [];
+            const portfolio = tech.portfolio || [];
+
+            // Stars
+            const fullStars = Math.round(avg);
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                starsHtml += `<i class="fas fa-star${i <= fullStars ? '' : '-o'}" style="color:#f39c12;font-size:1.2rem;"></i>`;
+            }
+            let statStars = '';
+            for (let i = 1; i <= 5; i++) {
+                statStars += `<i class="fas fa-star${i <= fullStars ? '' : '-o'}" style="color:#f39c12;font-size:1rem;"></i>`;
+            }
+
+            // Profile image
+            const profileImg = tech.photo || null;
+
+            // Portfolio gallery
+            let portfolioHtml = '';
+            if (portfolio.length > 0) {
+                portfolioHtml = `
+                    <div style="margin:20px 0;">
+                        <h3 style="margin-bottom:12px;"><i class="fas fa-images"></i> ${t.portfolio || 'Portfolio'}</h3>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;">
+                            ${portfolio.map(img => `
+                                <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border-color);aspect-ratio:4/3;background:var(--bg-surface-alt);">
+                                    <img src="${img.image_path}" alt="${img.caption || ''}" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Reviews
+            let reviewsHtml = '';
+            if (reviews.length === 0) {
+                reviewsHtml = `<p style="color:var(--text-light);text-align:center;padding:16px;">${t.no_reviews}</p>`;
+            } else {
+                reviews.forEach(r => {
+                    let s = '';
+                    for (let i = 1; i <= 5; i++) {
+                        s += `<i class="fas fa-star${i <= r.rating ? '' : '-o'}" style="color:#f39c12;font-size:0.9rem;"></i>`;
+                    }
+                    reviewsHtml += `
+                        <div class="review-item">
+                            <div class="review-stars">${s}</div>
+                            <div><span class="review-customer">${r.customer_name}</span> <span class="review-date">${new Date(r.created_at).toLocaleDateString()}</span></div>
+                            ${r.comment ? `<div class="review-comment">${r.comment}</div>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            let formHtml = '';
+            if (user && user.role === 'customer') {
+                formHtml = `
+                    <div class="review-form" id="review-form-container">
+                        <h4 style="margin-bottom:10px;">${t.write_review}</h4>
+                        <div style="margin-bottom:10px;">
+                            <label>${t.your_rating}</label>
+                            <div class="star-input" id="star-input"></div>
+                        </div>
+                        <textarea id="review-comment" class="form-control" rows="3" placeholder="${t.review_placeholder}" style="width:100%;padding:10px;border:1px solid var(--border-color);border-radius:var(--border-radius);resize:vertical;"></textarea>
+                        <button onclick="submitReview(${techId})" class="btn btn-primary" style="margin-top:10px;width:100%;">${t.submit_review}</button>
+                        <div id="review-msg" style="margin-top:10px;"></div>
+                    </div>
+                `;
+            }
+
+            // Resume-style layout
+            body.innerHTML = `
+                <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:20px;">
+                    <div style="flex-shrink:0;text-align:center;">
+                        <div style="width:100px;height:100px;border-radius:50%;overflow:hidden;border:3px solid var(--border-color);background:var(--bg-surface-alt);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
+                            ${profileImg ? `<img src="${profileImg}" alt="${tech.name}" style="width:100%;height:100%;object-fit:cover;">` : '<i class="fas fa-user" style="font-size:2.5rem;color:var(--text-light);"></i>'}
+                        </div>
+                        <div class="tech-professions" style="justify-content:center;">${typeof renderProfessions === 'function' ? renderProfessions(tech.profession) : tech.profession}</div>
+                    </div>
+                    <div style="flex:1;min-width:200px;">
+                        <h2 style="margin:0 0 4px;">${tech.name}</h2>
+                        <div style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:8px;">
+                            <i class="fas fa-map-marker-alt"></i> ${tech.location}
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;font-size:0.9rem;">
+                            <span><i class="fas fa-briefcase"></i> ${tech.experience || 0} ${t.years_experience}</span>
+                            <span><i class="fas fa-check-circle" style="color:var(--success-color);"></i> ${tech.jobs_completed || 0} ${t.jobs_completed || 'jobs'}</span>
+                            <span>${statStars} (${avg})</span>
+                        </div>
+                        ${tech.about ? `<div style="background:var(--bg-surface-alt);padding:16px;border-radius:8px;margin-top:10px;"><p style="margin:0;color:var(--text-secondary);font-size:0.9rem;line-height:1.6;">${tech.about}</p></div>` : ''}
+                    </div>
+                </div>
+                <div style="text-align:center;margin-bottom:16px;">
+                    <a href="request_service.html?tech_id=${tech.id}" class="btn btn-primary"><i class="fas fa-wrench"></i> ${t.request_service_btn}</a>
+                </div>
+                ${portfolioHtml}
+                <hr>
+                <h3 style="margin:20px 0 10px;">${t.reviews} <span style="font-size:0.9rem;color:var(--text-light);font-weight:400;">(${total} ${t.reviews.toLowerCase()})</span></h3>
+                <div style="margin-bottom:15px;">${starsHtml}</div>
+                <div id="reviews-list">${reviewsHtml}</div>
+                ${formHtml}
+            `;
+
+            if (user && user.role === 'customer') {
+                initStarInput();
+            }
+        }).catch(() => {
+            body.innerHTML = `<p style="text-align:center;padding:40px;color:var(--text-light)">${t.failed_load}</p>`;
+        });
+    }
+
+    function initStarInput() {
+        const container = document.getElementById('star-input');
+        if (!container) return;
+        container.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+            const star = document.createElement('i');
+            star.className = 'fas fa-star-o';
+            star.dataset.value = i;
+            star.addEventListener('click', () => {
+                reviewRating = i;
+                container.querySelectorAll('i').forEach((s, idx) => {
+                    s.className = idx < i ? 'fas fa-star active' : 'fas fa-star-o';
+                });
+            });
+            star.addEventListener('mouseenter', () => {
+                container.querySelectorAll('i').forEach((s, idx) => {
+                    s.className = idx < i ? 'fas fa-star active' : 'fas fa-star-o';
+                });
+            });
+            star.addEventListener('mouseleave', () => {
+                container.querySelectorAll('i').forEach((s, idx) => {
+                    s.className = idx < reviewRating ? 'fas fa-star active' : 'fas fa-star-o';
+                });
+            });
+            container.appendChild(star);
+        }
+    }
+
+    function submitReview(techId) {
+        const t = translations[currentLang];
+        const msg = document.getElementById('review-msg');
+        if (reviewRating === 0) {
+            msg.innerHTML = `<p style="color:#e74c3c;">${t.your_rating} ${t.error_occurred}</p>`;
+            return;
+        }
+        const comment = document.getElementById('review-comment').value.trim();
+        msg.innerHTML = `<p style="color:var(--text-light)"><i class="fas fa-spinner fa-spin"></i> ${t.saving || 'Saving...'}</p>`;
+
+        fetch('api/reviews.php?action=submit', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({technician_id: techId, rating: reviewRating, comment})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                msg.innerHTML = `<p style="color:#2ecc71;"><i class="fas fa-check-circle"></i> ${t.review_submitted}</p>`;
+                document.getElementById('review-comment').value = '';
+                reviewRating = 0;
+                loadTechReviews(techId);
+                showToast(t.review_submitted, 'success');
+            } else {
+                msg.innerHTML = `<p style="color:#e74c3c;">${data.message}</p>`;
+            }
+        })
+        .catch(() => {
+            msg.innerHTML = `<p style="color:#e74c3c;">${t.network_error || 'Network error'}</p>`;
+        });
+    }
+</script>
+</body>
+</html>

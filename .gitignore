@@ -1,0 +1,103 @@
+# Environment
+.env
+
+# Dependencies
+vendor/
+
+# Uploads
+assets/uploads/*
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+# ===== Auto-sync shared ignore rules =====
+# Managed for GitHub auto-sync. Do not delete this block.
+
+# Dependencies
+/node_modules/
+/vendor/
+bower_components/
+.pnp
+.pnp.js
+package-lock.json.bak
+yarn-error.log
+
+# Build output
+/dist/
+/build/
+/.next/
+/out/
+*.tsbuildinfo
+*.map
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!*.pub
+*.pfx
+*.p12
+/id_rsa
+/id_ed25519
+secrets.json
+secrets.php
+*.local.php
+/service-account*.json
+
+# Database dumps (schema.sql and migrations stay tracked)
+/127_0_0_1.sql
+dump.sql
+backup.sql
+*.sql.bak
+*.sql.gz
+*.sql.old
+db_export*.sql
+
+# Logs and debug output
+*.log
+/logs/
+debug.log
+debug_*.txt
+npm-debug.log*
+yarn-error.log*
+
+# Caches and temp
+.cache/
+/tmp/
+/temp/
+.php-cs-fixer.cache
+.phpunit.result.cache
+__pycache__/
+*.pyc
+Thumbs.db
+ehthumbs.db
+desktop.ini
+Desktop.ini
+.DS_Store
+$RECYCLE.BIN/
+
+# User uploads and runtime storage (PII + bloat, not source)
+/uploads/
+/assets/uploads/
+/public/uploads/
+/storage/logs/
+/storage/framework/cache/
+/storage/framework/sessions/
+/backups/
+/admin/sessions/
+/config/cache/
+
+# Editors and IDEs
+/.vscode/
+/.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace

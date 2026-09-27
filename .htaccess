@@ -1,0 +1,43 @@
+RewriteBase /FundiTZ/
+
+# Security: Deny access to sensitive files
+<FilesMatch "\.(env|sql|log)$">
+    Require all denied
+</FilesMatch>
+
+# Deny access to includes directory
+RewriteRule ^includes/ - [F,L]
+
+# Deny access to languages directory
+RewriteRule ^languages/ - [F,L]
+
+# Deny access to vendor directory
+RewriteRule ^vendor/ - [F,L]
+
+# Deny access to composer files
+RewriteRule ^composer\.(json|lock)$ - [F,L]
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:;"
+    Header unset X-Powered-By
+</IfModule>
+
+ServerSignature Off
+
+# Prevent directory listing
+Options -Indexes
+
+# Enable rewrite engine
+RewriteEngine On
+
+# Redirect HTTP to HTTPS (uncomment in production)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Redirect .php URLs to .html (optional SEO)
+# RewriteRule ^(.*)\.php$ $1.html [R=301,L]

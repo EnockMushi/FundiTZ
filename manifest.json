@@ -1,0 +1,10 @@
+{
+  "name": "FUNDI TZ",
+  "short_name": "FundiTZ",
+  "description": "Connecting you with verified, professional technicians",
+  "start_url": "/FundiTZ/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": []
+}

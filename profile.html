@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="edit_profile">Edit Profile | FUNDI TZ</title>
+  <meta name="description" content="Edit your FUNDI TZ profile, update personal information and manage your account settings.">
+  <meta name="keywords" content="fundi, technician, profile, edit, account, Tanzania">
+  <meta name="author" content="FUNDI TZ">
+  <meta property="og:title" content="Edit Profile | FUNDI TZ">
+  <meta property="og:description" content="Update your FUNDI TZ profile and account information.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://funditz.com/profile.html">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <style>
+    .profile-section { max-width: var(--container-width); margin: 0 auto; padding: 80px 24px; }
+    .profile-card {
+      background: var(--bg-surface); border-radius: var(--border-radius-xl);
+      box-shadow: var(--shadow-xl); border: 1px solid var(--border-color);
+      padding: 48px; max-width: 800px; margin: 0 auto 40px;
+    }
+    .profile-card h2 { text-align: center; margin-bottom: 32px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .section-divider { border: none; border-top: 1px solid var(--border-color); margin: 32px 0; }
+    .btn-loading { pointer-events: none; opacity: 0.7; }
+    .password-section { max-width: 800px; margin: 0 auto; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-group label { display: block; margin-bottom: 6px; font-weight: 500; color: var(--text-secondary); }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px; font-family: var(--font-main); font-size: 0.95rem; transition: var(--transition-fast); background: var(--bg-surface); color: var(--text-main); }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+    .form-group input:disabled { background: #f8fafc; cursor: not-allowed; }
+    .avatar-upload-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .avatar-preview { width: 90px; height: 90px; border-radius: 50%; border: 2px dashed var(--border-color); display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg-surface-alt); flex-shrink: 0; }
+    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-preview .placeholder { font-size: 0.7rem; color: var(--text-light); text-align: center; }
+    .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-top: 16px; }
+    .portfolio-item { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); aspect-ratio: 4/3; background: var(--bg-surface-alt); }
+    .portfolio-item img { width: 100%; height: 100%; object-fit: cover; }
+    .portfolio-item .delete-portfolio { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(239,68,68,0.9); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; opacity: 0; transition: opacity 0.2s; }
+    .portfolio-item:hover .delete-portfolio { opacity: 1; }
+    .portfolio-item .caption { position: absolute; bottom: 0; left: 0; right: 0; padding: 6px 10px; background: rgba(0,0,0,0.5); color: #fff; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .portfolio-upload-area { border: 2px dashed var(--border-color); border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; transition: var(--transition-fast); margin-top: 16px; }
+    .portfolio-upload-area:hover { border-color: var(--accent-color); background: rgba(59,130,246,0.05); }
+    .portfolio-upload-area i { font-size: 2rem; color: var(--text-light); margin-bottom: 8px; }
+    .portfolio-upload-area p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
+    .hidden-field { display: none; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } .profile-card { padding: 24px; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container navbar-content">
+    <a href="index.html" class="logo">
+      <i class="fas fa-tools"></i>
+      <span data-i18n="site_name">FUNDI TZ</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" data-i18n="home">Home</a>
+      <a href="technicians.html" data-i18n="find_technician">Find Technicians</a>
+      <button id="lang-toggle-btn" class="btn btn-sm btn-secondary">
+        <i class="fas fa-globe"></i> English
+      </button>
+      <div id="auth-buttons" class="d-flex items-center gap-lg"></div>
+    </div>
+    <div class="mobile-toggle">
+      <i class="fas fa-bars"></i>
+    </div>
+  </div>
+</nav>
+
+<section>
+  <div class="profile-section">
+    <!-- Main Profile Card -->
+    <div class="profile-card fade-in-up">
+      <h2><i class="fas fa-user-edit"></i> <span data-i18n="edit_profile">Edit Profile</span></h2>
+      <div id="profile-msg" class="alert" style="display:none;"></div>
+
+      <form id="profile-form">
+        <div class="form-grid">
+
+          <!-- Avatar -->
+          <div class="full">
+            <label data-i18n="profile_photo">Profile Photo</label>
+            <div class="avatar-upload-wrap">
+              <div class="avatar-preview" id="avatar-preview">
+                <img id="avatar-img" src="" alt="" style="display:none;">
+                <span class="placeholder" id="avatar-placeholder" data-i18n="no_photo">No photo</span>
+              </div>
+              <div>
+                <input type="file" id="avatar-upload-input" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('avatar-upload-input').click()">
+                  <i class="fas fa-upload"></i> <span data-i18n="upload_photo">Upload Photo</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="clearAvatar()" style="margin-left:4px;">
+                  <i class="fas fa-times"></i> <span data-i18n="remove">Remove</span>
+                </button>
+                <input type="hidden" name="avatar" id="input-avatar" value="">
+                <input type="hidden" name="photo" id="input-photo" value="">
+              </div>
+            </div>
+          </div>
+
+          <!-- Basic fields -->
+          <div class="form-group">
+            <label for="pf_name" data-i18n="name_placeholder">Full Name</label>
+            <input type="text" id="pf_name" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="pf_email" data-i18n="email">Email</label>
+            <input type="email" id="pf_email" disabled>
+          </div>
+          <div class="form-group">
+            <label for="pf_phone" data-i18n="phone">Phone</label>
+            <input type="tel" id="pf_phone" name="phone">
+          </div>
+          <div class="form-group">
+            <label for="pf_bio" data-i18n="bio">Bio</label>
+            <input type="text" id="pf_bio" name="bio" placeholder="Short bio...">
+          </div>
+
+          <!-- Customer-only fields -->
+          <div class="form-group customer-only hidden-field">
+            <label for="pf_location" data-i18n="location_placeholder">Location</label>
+            <input type="text" id="pf_location" name="location">
+          </div>
+
+          <!-- Technician-only fields -->
+          <div class="form-group tech-only hidden-field">
+            <label for="pf_profession" data-i18n="profession_placeholder">Profession(s)</label>
+            <input type="text" id="pf_profession" name="profession" placeholder="Electrician, Plumber, HVAC...">
+            <small style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;display:block;" data-i18n="multi_profession_hint">Separate multiple professions with commas.</small>
+          </div>
+          <div class="form-group tech-only hidden-field">
+            <label for="pf_location_tech" data-i18n="location_placeholder">Location</label>
+            <input type="text" id="pf_location_tech" name="location" placeholder="Your service area">
+          </div>
+          <div class="form-group tech-only hidden-field">
+            <label for="pf_experience" data-i18n="years_experience">Experience (years)</label>
+            <input type="number" id="pf_experience" name="experience" min="0" max="99">
+          </div>
+          <div class="form-group full tech-only hidden-field">
+            <label for="pf_about" data-i18n="about">About</label>
+            <textarea id="pf_about" name="about" rows="4" placeholder="Describe your skills, certifications, and experience..."></textarea>
+          </div>
+
+          <div class="full" style="text-align:right;">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> <span data-i18n="save_changes">Save Changes</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Technician Portfolio Section -->
+    <div class="profile-card fade-in-up" id="portfolio-section" style="display:none;">
+      <h2><i class="fas fa-images"></i> <span data-i18n="portfolio">Portfolio</span></h2>
+      <p style="text-align:center;color:var(--text-secondary);margin-bottom:20px;" data-i18n="portfolio_desc">Showcase your previous work by uploading photos of completed projects.</p>
+
+      <div id="portfolio-grid" class="portfolio-grid"></div>
+
+      <div class="portfolio-upload-area" id="portfolio-upload-area" onclick="document.getElementById('portfolio-file-input').click()">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p><span data-i18n="click_to_upload">Click to upload work images</span> (PNG, JPEG, WebP)</p>
+        <input type="file" id="portfolio-file-input" accept="image/png,image/jpeg,image/webp" style="display:none;" multiple>
+      </div>
+      <div id="portfolio-upload-controls" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;display:none;">
+        <input type="text" id="portfolio-caption" placeholder="Add a caption..." style="flex:1;padding:10px 14px;border:1px solid var(--border-color);border-radius:6px;min-width:200px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="uploadPortfolioImage()">
+          <i class="fas fa-upload"></i> <span data-i18n="upload">Upload</span>
+        </button>
+      </div>
+      <div id="portfolio-msg" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- Password Change Card -->
+    <div class="profile-card password-section fade-in-up" id="password-section">
+      <h2><i class="fas fa-key"></i> <span data-i18n="password_change_title">Change Password</span></h2>
+      <form id="password-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="current_password" data-i18n="current_password">Current Password</label>
+            <input id="current_password" type="password" required>
+          </div>
+          <div class="form-group">
+            <label for="new_password" data-i18n="new_password_label">New Password</label>
+            <input id="new_password" type="password" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label for="confirm_password" data-i18n="confirm_password">Confirm Password</label>
+            <input id="confirm_password" type="password" required>
+          </div>
+          <div class="full" style="text-align:right;">
+            <button type="submit" class="btn btn-accent">
+              <i class="fas fa-key"></i> <span data-i18n="change_password_btn">Change Password</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 data-i18n="site_name">FUNDI TZ</h3>
+        <p data-i18n="footer_about">Connecting you with verified, professional technicians in Dar es Salaam. Quality service you can trust.</p>
+        <div class="social-links d-flex gap-sm" style="margin-top: 20px;">
+          <a href="https://facebook.com/funditz"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="https://twitter.com/funditz"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="https://instagram.com/funditz"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="https://linkedin.com/company/funditz"><i class="fab fa-linkedin fa-lg"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_links">Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> <span data-i18n="home">Home</span></a></li>
+          <li><a href="technicians.html"><i class="fas fa-chevron-right"></i> <span data-i18n="find_technician">Find Technicians</span></a></li>
+          <li><a href="register.html"><i class="fas fa-chevron-right"></i> <span data-i18n="register">Join as Pro</span></a></li>
+          <li><a href="login.html"><i class="fas fa-chevron-right"></i> <span data-i18n="login">Login</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_legal">Legal</h3>
+        <ul>
+          <li><a href="privacy_policy.html"><i class="fas fa-shield-alt"></i> <span data-i18n="privacy_policy">Privacy Policy</span></a></li>
+          <li><a href="terms_of_service.html"><i class="fas fa-file-contract"></i> <span data-i18n="terms_service">Terms of Service</span></a></li>
+          <li><a href="licensing.html"><i class="fas fa-id-badge"></i> <span data-i18n="licensing">Licensing</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footer_contact">Contact Us</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> Dar es Salaam, Tanzania</li>
+          <li><i class="fas fa-phone"></i> +255 700 000 000</li>
+          <li><i class="fas fa-envelope"></i> info@funditz.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 <span data-i18n="site_name">FUNDI TZ</span>. <span data-i18n="rights_reserved">All Rights Reserved.</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/lang.js"></script>
+<script src="assets/js/scripts.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    updateAuthUI();
+
+    const userStr = localStorage.getItem('user');
+    if (!userStr) { window.location.href = 'login.html'; return; }
+    let user;
+    try { user = JSON.parse(userStr); } catch (e) { localStorage.removeItem('user'); window.location.href = 'login.html'; return; }
+
+    const isTech = user.role === 'technician';
+    const isCustomer = user.role === 'customer';
+
+    // Show/hide role-specific fields
+    document.querySelectorAll('.tech-only').forEach(el => el.classList.toggle('hidden-field', !isTech));
+    document.querySelectorAll('.customer-only').forEach(el => el.classList.toggle('hidden-field', !isCustomer));
+    document.getElementById('portfolio-section').style.display = isTech ? '' : 'none';
+
+    // --- Load Profile ---
+    async function loadProfileData() {
+        try {
+            const res = await fetch('api/profile.php');
+            const data = await res.json();
+            if (data.success && data.profile) {
+                const p = data.profile;
+                document.getElementById('pf_name').value = p.name || '';
+                document.getElementById('pf_email').value = p.email || '';
+                document.getElementById('pf_phone').value = p.phone || '';
+                document.getElementById('pf_bio').value = p.bio || '';
+                document.getElementById('input-avatar').value = p.avatar || '';
+
+                // Customer fields
+                document.getElementById('pf_location').value = p.location || '';
+
+                // Technician fields
+                document.getElementById('pf_profession').value = p.profession || '';
+                document.getElementById('pf_location_tech').value = p.location || '';
+                document.getElementById('pf_experience').value = p.experience || 0;
+                document.getElementById('pf_about').value = p.about || '';
+                document.getElementById('input-photo').value = p.photo || '';
+
+                // Avatar preview (prefer users.avatar, fallback to technician_details.photo)
+                updateAvatarPreview(p.avatar || p.photo);
+            }
+        } catch (e) { console.error('Profile load error:', e); }
+    }
+
+    function updateAvatarPreview(path) {
+        const img = document.getElementById('avatar-img');
+        const ph = document.getElementById('avatar-placeholder');
+        if (path) {
+            img.src = path.startsWith('http') ? path : (path.startsWith('assets/') ? path : path);
+            img.style.display = 'block';
+            ph.style.display = 'none';
+        } else {
+            img.style.display = 'none';
+            ph.style.display = 'block';
+        }
+    }
+
+    // Avatar upload handler
+    document.getElementById('avatar-upload-input').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('avatar-img').src = e.target.result;
+            document.getElementById('avatar-img').style.display = 'block';
+            document.getElementById('avatar-placeholder').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+        const fd = new FormData();
+        fd.append('file', file);
+        fetch('api/upload_photo.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    document.getElementById('input-avatar').value = d.url;
+                    if (isTech) document.getElementById('input-photo').value = d.url;
+                }
+            })
+            .catch(() => {});
+    });
+
+    window.clearAvatar = function() {
+        document.getElementById('avatar-img').src = '';
+        document.getElementById('avatar-img').style.display = 'none';
+        document.getElementById('avatar-placeholder').style.display = 'block';
+        document.getElementById('input-avatar').value = '';
+        if (isTech) document.getElementById('input-photo').value = '';
+    };
+
+    // --- Profile Form Submit ---
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const $t = translations[currentLang];
+        const msg = document.getElementById('profile-msg');
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + ($t.saving || 'Saving...');
+
+        const body = {
+            name: document.getElementById('pf_name').value.trim(),
+            phone: document.getElementById('pf_phone').value.trim(),
+            bio: document.getElementById('pf_bio').value.trim(),
+            avatar: document.getElementById('input-avatar').value,
+            photo: document.getElementById('input-photo').value
+        };
+        if (isTech) {
+            body.profession = document.getElementById('pf_profession').value.trim();
+            body.location = document.getElementById('pf_location_tech').value.trim();
+            body.experience = parseInt(document.getElementById('pf_experience').value) || 0;
+            body.about = document.getElementById('pf_about').value.trim();
+        } else if (isCustomer) {
+            body.location = document.getElementById('pf_location').value.trim();
+        }
+
+        try {
+            const res = await fetch('api/profile.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            msg.style.display = 'block';
+            if (data.success) {
+                msg.className = 'alert alert-success';
+                msg.textContent = $t.profile_updated || 'Profile updated!';
+                user.name = body.name;
+                localStorage.setItem('user', JSON.stringify(user));
+                if (isTech) loadPortfolio();
+            } else {
+                msg.className = 'alert alert-danger';
+                msg.textContent = data.message || $t.failed_to_update || 'Failed to update profile';
+            }
+        } catch (e) {
+            msg.style.display = 'block';
+            msg.className = 'alert alert-danger';
+            msg.textContent = $t.network_error || 'Network error';
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> ' + ($t.save_changes || 'Save Changes');
+        setTimeout(() => { msg.style.display = 'none'; }, 4000);
+    });
+
+    // --- Password Change ---
+    document.getElementById('password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const $t = translations[currentLang];
+        const newPass = document.getElementById('new_password').value;
+        const confirmPass = document.getElementById('confirm_password').value;
+
+        if (newPass !== confirmPass) {
+            showToast($t.passwords_dont_match || 'Passwords do not match', 'error');
+            return;
+        }
+        if (newPass.length < 6) {
+            showToast($t.password_too_short || 'Password must be at least 6 characters', 'error');
+            return;
+        }
+
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + ($t.saving || 'Saving...');
+
+        try {
+            const res = await fetch('api/profile.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    action: 'change_password',
+                    current_password: document.getElementById('current_password').value,
+                    new_password: newPass
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast($t.password_changed || 'Password changed!', 'success');
+                e.target.reset();
+            } else {
+                showToast(data.message || $t.failed_to_update || 'Failed', 'error');
+            }
+        } catch (e) {
+            showToast($t.network_error || 'Network error', 'error');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-key"></i> ' + ($t.change_password_btn || 'Change Password');
+    });
+
+    // --- Portfolio ---
+    let portfolioImages = [];
+
+    async function loadPortfolio() {
+        if (!isTech) return;
+        try {
+            const res = await fetch(`api/technicians.php?action=portfolio_list&technician_id=${user.id}`);
+            const data = await res.json();
+            if (data.success) {
+                portfolioImages = data.images || [];
+                renderPortfolio();
+            }
+        } catch (e) { console.error('Portfolio load error:', e); }
+    }
+
+    function renderPortfolio() {
+        const grid = document.getElementById('portfolio-grid');
+        const controls = document.getElementById('portfolio-upload-controls');
+        if (portfolioImages.length === 0) {
+            grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-light);padding:20px;" data-i18n="no_portfolio">No work images yet. Upload your first project!</p>';
+            return;
+        }
+        controls.style.display = '';
+        grid.innerHTML = portfolioImages.map(img => `
+            <div class="portfolio-item">
+                <img src="${img.image_path}" alt="${img.caption || ''}" loading="lazy">
+                <button class="delete-portfolio" onclick="deletePortfolioImage(${img.id})" title="Delete"><i class="fas fa-times"></i></button>
+                ${img.caption ? `<div class="caption">${img.caption}</div>` : ''}
+            </div>
+        `).join('');
+    }
+
+    document.getElementById('portfolio-file-input').addEventListener('change', function() {
+        document.getElementById('portfolio-upload-controls').style.display = '';
+        if (this.files.length > 0) {
+            document.getElementById('portfolio-caption').placeholder = this.files[0].name;
+        }
+    });
+
+    window.uploadPortfolioImage = async function() {
+        const $t = translations[currentLang];
+        const input = document.getElementById('portfolio-file-input');
+        const file = input.files[0];
+        if (!file) { showToast($t.select_file || 'Select a file first', 'error'); return; }
+
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('caption', document.getElementById('portfolio-caption').value.trim());
+
+        const msg = document.getElementById('portfolio-msg');
+        msg.innerHTML = `<p style="color:var(--text-light)"><i class="fas fa-spinner fa-spin"></i> ${$t.saving || 'Uploading...'}</p>`;
+
+        try {
+            const res = await fetch('api/technicians.php?action=portfolio_upload', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Image uploaded!', 'success');
+                document.getElementById('portfolio-caption').value = '';
+                input.value = '';
+                document.getElementById('portfolio-upload-controls').style.display = 'none';
+                msg.innerHTML = '';
+                await loadPortfolio();
+            } else {
+                msg.innerHTML = `<p style="color:#e74c3c;">${data.message}</p>`;
+            }
+        } catch (e) {
+            msg.innerHTML = `<p style="color:#e74c3c;">${$t.network_error || 'Network error'}</p>`;
+        }
+    };
+
+    window.deletePortfolioImage = async function(imageId) {
+        const $t = translations[currentLang];
+        if (!confirm($t.confirm_delete || 'Delete this image?')) return;
+        try {
+            const res = await fetch('api/technicians.php?action=portfolio_delete', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ image_id: imageId })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Image deleted', 'success');
+                await loadPortfolio();
+            } else {
+                showToast(data.message, 'error');
+            }
+        } catch (e) { showToast($t.network_error || 'Error', 'error'); }
+    };
+
+    // Initial load
+    loadProfileData();
+    if (isTech) loadPortfolio();
+
+    document.addEventListener('languageChanged', () => { updateAuthUI(); });
+});
+</script>
+</body>
+</html>
+
